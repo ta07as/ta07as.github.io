@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>TALAS PROFI v8.0 MEGA — Ultimate CNC CAM System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+:root{
+  --bg:#0a0e14;--panel:#161b22;--panel2:#1c2330;--panel3:#21262d;
+  --border:#30363d;--border2:#484f58;
+  --text:#e6edf3;--text2:#c9d1d9;--muted:#8b949e;
+  --accent:#58a6ff;--accent2:#1f6feb;--accent3:#388bfd;
+  --success:#3fb950;--success2:#2ea043;
+  --warn:#d29922;--warn2:#e3b341;
+  --danger:#f85149;--danger2:#da3633;
+  --purple:#bc8cff;--purple2:#a371f7;
+  --orange:#ff9f40;--orange2:#f0883e;
+  --pink:#ff7ab6;--pink2:#db61a2;
+  --cyan:#39d2c0;--cyan2:#56d4dd;
+  --yellow:#e3b341;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;font-size:13px;overflow:hidden;height:100vh;user-select:none}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:var(--panel)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px;border:2px solid var(--panel)}
+::-webkit-scrollbar-thumb:hover{background:var(--accent2)}
+::-webkit-scrollbar-corner{background:var(--panel)}
+
+.header{background:linear-gradient(135deg,#0d1117 0%,#161b22 50%,#1c2330 100%);border-bottom:2px solid var(--accent2);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 20px rgba(0,0,0,.6);height:65px;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(90deg,transparent,rgba(88,166,255,.05),transparent);animation:headerShine 8s infinite}
+@keyframes headerShine{0%,100%{transform:translateX(-100%)}50%{transform:translateX(100%)}}
+.logo{display:flex;align-items:center;gap:12px;z-index:1}
+.logo-icon{width:45px;height:45px;background:linear-gradient(135deg,var(--accent),var(--purple),var(--pink));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;box-shadow:0 0 30px rgba(88,166,255,.5);animation:logoPulse 3s infinite}
+@keyframes logoPulse{0%,100%{box-shadow:0 0 30px rgba(88,166,255,.5)}50%{box-shadow:0 0 40px rgba(188,140,255,.7)}}
+.logo h1{font-size:22px;background:linear-gradient(90deg,var(--accent),var(--purple),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;letter-spacing:-.5px}
+.logo-sub{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.badge{background:linear-gradient(135deg,var(--success),var(--cyan));color:#000;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:bold;box-shadow:0 2px 8px rgba(63,185,80,.4)}
+.header-controls{display:flex;gap:8px;align-items:center;z-index:1}
+.mode-switch{background:var(--panel);border:1px solid var(--border);padding:8px 14px;border-radius:8px;color:var(--text);cursor:pointer;font-size:12px;display:flex;align-items:center;gap:8px;transition:all .3s;font-weight:600}
+.mode-switch:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 4px 12px rgba(88,166,255,.3)}
+.mode-switch.active{background:linear-gradient(135deg,var(--accent2),var(--purple2));border-color:var(--accent);color:#fff}
+
+.main{display:grid;grid-template-columns:440px 1fr 360px;gap:0;height:calc(100vh - 65px)}
+
+.left-panel{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;box-shadow:4px 0 20px rgba(0,0,0,.3)}
+.tabs{display:flex;background:var(--panel2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.tab{padding:11px 15px;cursor:pointer;border-bottom:3px solid transparent;font-size:12px;color:var(--muted);transition:all .2s;display:flex;align-items:center;gap:6px;white-space:nowrap;font-weight:500}
+.tab:hover{color:var(--text);background:rgba(88,166,255,.08)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);background:var(--panel);font-weight:600}
+.tab-content{display:none;padding:15px;flex:1}
+.tab-content.active{display:block;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.section{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;transition:all .2s;position:relative;overflow:hidden}
+.section::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:linear-gradient(180deg,var(--accent),var(--purple));opacity:0;transition:opacity .2s}
+.section:hover::before{opacity:1}
+.section:hover{border-color:var(--border2);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.section-title{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.8px}
+.section-title .icon{font-size:16px}
+
+.form-row{margin-bottom:11px;display:flex;flex-direction:column;gap:5px}
+.form-row label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;font-weight:500}
+.form-row input,.form-row select,.form-row textarea{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px 11px;border-radius:6px;font-size:12px;width:100%;transition:all .2s;font-family:inherit}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(88,166,255,.15)}
+.form-row input[type="range"]{padding:0;height:6px;cursor:pointer}
+.form-row input[type="range"]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 2px 6px rgba(88,166,255,.5)}
+.form-row-inline{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.form-row-inline-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.form-row-inline-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:9px}
+
+.help-icon{display:inline-flex;width:15px;height:15px;background:var(--border);color:var(--text);border-radius:50%;align-items:center;justify-content:center;font-size:9px;cursor:help;font-weight:bold;margin-left:4px;transition:all .2s}
+.help-icon:hover{background:var(--accent);color:#000;transform:scale(1.2)}
+.tooltip{position:relative;display:inline-block}
+.tooltip .tip-text{visibility:hidden;width:240px;background:linear-gradient(135deg,#000,#161b22);color:#fff;text-align:left;padding:10px 12px;border-radius:8px;position:absolute;z-index:100;bottom:130%;left:50%;transform:translateX(-50%);font-size:11px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.6);border:1px solid var(--accent2);opacity:0;transition:all .2s}
+.tooltip:hover .tip-text{visibility:visible;opacity:1}
+
+.checkbox-row{display:flex;align-items:center;gap:9px;padding:7px 0;font-size:12px;cursor:pointer;transition:all .2s;border-radius:5px;padding-left:5px}
+.checkbox-row:hover{background:rgba(88,166,255,.05)}
+.checkbox-row input[type="checkbox"]{width:17px;height:17px;cursor:pointer;accent-color:var(--accent)}
+
+.btn{background:linear-gradient(135deg,var(--accent2),var(--accent3));color:#fff;border:none;padding:9px 15px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;transition:all .2s;display:inline-flex;align-items:center;gap:7px;justify-content:center;box-shadow:0 2px 8px rgba(31,111,235,.3)}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 16px rgba(88,166,255,.4);filter:brightness(1.1)}
+.btn:active:not(:disabled){transform:translateY(0)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(0.5)}
+.btn-success{background:linear-gradient(135deg,var(--success2),var(--success));box-shadow:0 4px 14px rgba(63,185,80,.4)}
+.btn-success:hover:not(:disabled){box-shadow:0 6px 20px rgba(63,185,80,.6)}
+.btn-danger{background:linear-gradient(135deg,var(--danger2),var(--danger))}
+.btn-warn{background:linear-gradient(135deg,var(--warn),var(--warn2));color:#000}
+.btn-purple{background:linear-gradient(135deg,var(--purple2),var(--purple))}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text);box-shadow:none}
+.btn-ghost:hover:not(:disabled){background:var(--panel2);border-color:var(--accent)}
+.btn-block{width:100%;padding:13px}
+.btn-lg{padding:15px 22px;font-size:14px}
+.btn-sm{padding:6px 10px;font-size:11px}
+
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.preset-btn{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:7px;cursor:pointer;font-size:11px;text-align:left;transition:all .2s;position:relative;overflow:hidden}
+.preset-btn::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,transparent,rgba(88,166,255,.1));opacity:0;transition:opacity .2s}
+.preset-btn:hover::before{opacity:1}
+.preset-btn:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 4px 12px rgba(88,166,255,.2)}
+.preset-btn.active{border-color:var(--accent);background:rgba(88,166,255,.15);color:var(--accent)}
+.preset-btn .name{font-weight:700;font-size:12px;margin-bottom:3px}
+.preset-btn .info{font-size:10px;color:var(--muted)}
+
+.upload-zone{display:block;border:3px dashed var(--border);border-radius:12px;padding:25px 20px;text-align:center;cursor:pointer;transition:all .3s;background:linear-gradient(135deg,var(--bg),var(--panel2));position:relative;overflow:hidden}
+.upload-zone::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent,rgba(88,166,255,.05),transparent);opacity:0;transition:opacity .3s;pointer-events:none}
+.upload-zone:hover::before,.upload-zone.drag::before{opacity:1}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:linear-gradient(135deg,rgba(88,166,255,.05),rgba(188,140,255,.05));transform:scale(1.02)}
+.upload-zone.drag{border-color:var(--success);border-style:solid;box-shadow:0 0 30px rgba(63,185,80,.4)}
+.upload-zone .icon{font-size:40px;margin-bottom:10px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+.upload-zone .title{font-size:14px;font-weight:700;margin-bottom:6px}
+.upload-zone .sub{font-size:11px;color:var(--muted);line-height:1.6}
+.upload-zone .sub-accent{font-size:12px;color:var(--accent);margin-top:10px;font-weight:600}
+kbd{background:var(--border);padding:3px 7px;border-radius:4px;font-family:monospace;font-size:10px;border:1px solid var(--border2);box-shadow:0 2px 4px rgba(0,0,0,.2)}
+
+.center-panel{display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+.preview-header{background:var(--panel);border-bottom:1px solid var(--border);padding:11px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.preview-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:9px}
+.preview-controls{display:flex;gap:7px;align-items:center}
+.preview-info{display:flex;gap:14px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.preview-info span{display:flex;align-items:center;gap:5px;font-weight:500}
+.preview-info .dot{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.dot-g0{background:var(--danger)}
+.dot-g1{background:var(--success)}
+.dot-tab{background:var(--orange)}
+.dot-thin{background:var(--muted)}
+.dot-arc{background:var(--purple)}
+
+.canvas-wrap{flex:1;position:relative;background:linear-gradient(135deg,#0a0e14,#0d1117);overflow:hidden}
+#previewCanvas{display:block;width:100%;height:100%;cursor:grab}
+#previewCanvas.grabbing{cursor:grabbing}
+.canvas-overlay{position:absolute;top:12px;left:12px;background:rgba(22,27,34,.95);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:11px;pointer-events:none;backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.canvas-overlay .row{display:flex;justify-content:space-between;gap:24px;margin-bottom:3px}
+.canvas-overlay .val{color:var(--accent);font-family:'Consolas',monospace;font-weight:600}
+
+.simulation-bar{background:var(--panel);border-top:1px solid var(--border);padding:11px 16px;display:flex;align-items:center;gap:11px;box-shadow:0 -2px 8px rgba(0,0,0,.2)}
+.sim-btn{background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px;transition:all .2s;font-weight:600}
+.sim-btn:hover{background:var(--accent2);border-color:var(--accent)}
+.sim-btn.active{background:linear-gradient(135deg,var(--success2),var(--success));color:#000;border-color:var(--success)}
+.sim-progress{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden;cursor:pointer;border:1px solid var(--border)}
+.sim-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--success),var(--cyan));width:0%;transition:width .1s;box-shadow:0 0 10px rgba(88,166,255,.5)}
+.sim-speed{display:flex;gap:5px}
+.sim-speed button{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px 9px;border-radius:5px;cursor:pointer;font-size:10px;transition:all .2s;font-weight:600}
+.sim-speed button:hover{border-color:var(--accent)}
+.sim-speed button.active{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#000;border-color:var(--accent)}
+
+.right-panel{background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;box-shadow:-4px 0 20px rgba(0,0,0,.3)}
+.right-tabs{display:flex;background:var(--panel2);border-bottom:1px solid var(--border)}
+.right-tab{flex:1;padding:11px;text-align:center;cursor:pointer;font-size:12px;color:var(--muted);border-bottom:3px solid transparent;transition:all .2s;font-weight:500}
+.right-tab:hover{color:var(--text);background:rgba(88,166,255,.05)}
+.right-tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+.right-content{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.right-pane{display:none;flex:1;overflow:hidden;flex-direction:column}
+.right-pane.active{display:flex}
+
+.code-wrap{flex:1;overflow:auto;background:#0a0e14;padding:12px;font-family:'Consolas','Monaco','Courier New',monospace;font-size:11px;line-height:1.6;white-space:pre}
+.code-line{display:flex}
+.code-line:hover{background:rgba(88,166,255,.05)}
+.code-line-num{color:var(--muted);width:45px;text-align:right;padding-right:12px;user-select:none;flex-shrink:0;font-weight:500}
+.code-line-content{flex:1;white-space:pre-wrap;word-break:break-all}
+.g-code{color:var(--accent);font-weight:600}
+.g-coord{color:var(--success)}
+.g-num{color:var(--orange)}
+.g-comment{color:var(--muted);font-style:italic}
+.g-m{color:var(--purple);font-weight:600}
+.g-feed{color:var(--pink)}
+.g-speed{color:var(--cyan)}
+
+.log-wrap{flex:1;overflow-y:auto;padding:12px;font-family:'Consolas',monospace;font-size:11px;background:#0a0e14}
+.log-entry{padding:4px 0;border-bottom:1px solid rgba(48,54,61,.3);display:flex;gap:9px;transition:background .2s}
+.log-entry:hover{background:rgba(88,166,255,.05)}
+.log-time{color:var(--muted);flex-shrink:0;font-weight:500}
+.log-msg{flex:1;word-break:break-word}
+.log-info{color:var(--text)}
+.log-success{color:var(--success)}
+.log-warn{color:var(--warn)}
+.log-error{color:var(--danger)}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px}
+.stat-card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:12px;transition:all .2s;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,var(--accent),var(--purple))}
+.stat-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 4px 12px rgba(88,166,255,.2)}
+.stat-card .label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+.stat-card .value{font-size:18px;font-weight:bold;color:var(--accent);margin-top:5px;font-family:'Consolas',monospace}
+.stat-card.full{grid-column:1/-1}
+
+.alert{padding:11px;border-radius:8px;margin-bottom:11px;font-size:12px;display:flex;gap:9px;align-items:flex-start;line-height:1.5}
+.alert-info{background:rgba(88,166,255,.1);border:1px solid var(--accent);color:var(--accent)}
+.alert-warn{background:rgba(210,153,34,.1);border:1px solid var(--warn);color:var(--warn)}
+.alert-danger{background:rgba(248,81,73,.1);border:1px solid var(--danger);color:var(--danger)}
+.alert-success{background:rgba(63,185,80,.1);border:1px solid var(--success);color:var(--success)}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(6px)}
+.modal-bg.show{display:flex}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:24px;max-width:600px;width:92%;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:modalIn .3s}
+@keyframes modalIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.modal h3{margin-bottom:16px;color:var(--accent);font-size:18px}
+.modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}
+
+.toast-container{position:fixed;top:85px;right:24px;z-index:2000;display:flex;flex-direction:column;gap:9px}
+.toast{background:var(--panel);border:1px solid var(--border);border-left:5px solid var(--accent);padding:14px 18px;border-radius:8px;min-width:280px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:slideIn .3s;font-size:12px;font-weight:500}
+.toast.success{border-left-color:var(--success)}
+.toast.warn{border-left-color:var(--warn)}
+.toast.error{border-left-color:var(--danger)}
+@keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+.warning-banner{background:linear-gradient(90deg,var(--danger),var(--danger2));color:#fff;padding:10px 18px;font-size:12px;display:none;align-items:center;gap:10px;font-weight:600;box-shadow:0 4px 12px rgba(248,81,73,.4)}
+.warning-banner.show{display:flex}
+
+.hidden{display:none!important}
+.advanced-only{display:none}
+body.pro-mode .advanced-only{display:block}
+body.pro-mode .advanced-only-flex{display:flex}
+body.pro-mode .advanced-only-grid{display:grid}
+
+.paste-hint{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--success),var(--cyan));color:#000;padding:14px 24px;border-radius:10px;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(63,185,80,.5);z-index:3000;display:none;animation:fadeInOut 2.5s}
+@keyframes fadeInOut{0%{opacity:0;transform:translate(-50%,30px)}15%{opacity:1;transform:translate(-50%,0)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+
+.context-menu{position:fixed;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:1500;display:none;min-width:180px}
+.context-menu.show{display:block}
+.context-menu-item{padding:8px 12px;cursor:pointer;border-radius:5px;font-size:12px;display:flex;align-items:center;gap:8px;transition:all .15s}
+.context-menu-item:hover{background:var(--accent2);color:#fff}
+.context-menu-divider{height:1px;background:var(--border);margin:4px 0}
+
+.shortcut-hint{position:fixed;bottom:20px;right:20px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px 16px;font-size:11px;color:var(--muted);z-index:100;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.shortcut-hint kbd{margin:0 2px}
+
+@media(max-width:1400px){.main{grid-template-columns:400px 1fr 320px}}
+@media(max-width:1200px){.main{grid-template-columns:380px 1fr}.right-panel{display:none}}
+@media(max-width:900px){.main{grid-template-columns:1fr;grid-template-rows:auto 400px}.left-panel{max-height:50vh}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">T</div>
+    <div>
+      <h1>TALAS PROFI v8.0 MEGA</h1>
+      <div class="logo-sub">Ultimate CNC CAM System • Inectra / GRBL / NCStudio / Mach3 / LinuxCNC • <span class="badge">MEGA</span></div>
+    </div>
+  </div>
+  <div class="header-controls">
+    <button class="btn" id="topCalcBtn" title="Рассчитать траекторию и G-код" style="padding:10px 16px;font-size:13px;font-weight:700;">🧮 Рассчитать</button>
+    <button class="btn btn-success" id="topDownloadBtn" title="Скачать рассчитанный G-код" disabled style="padding:10px 16px;font-size:13px;font-weight:700;">⬇️ Скачать</button>
+    <button class="mode-switch" id="modeSwitch" title="Режим интерфейса">
+      <span id="modeIcon">🎯</span>
+      <span id="modeText">Новичок</span>
+    </button>
+    <button class="btn btn-ghost" id="undoBtn" title="Отменить (Ctrl+Z)">↶ Отмена</button>
+    <button class="btn btn-ghost" id="redoBtn" title="Повторить (Ctrl+Y)">↷ Повтор</button>
+    <button class="btn btn-ghost" id="saveProjectBtn" title="Сохранить проект">💾 Проект</button>
+    <button class="btn btn-ghost" id="loadProjectBtn" title="Загрузить проект">📂 Открыть</button>
+    <button class="btn btn-ghost" id="settingsBtn" title="Настройки">⚙️</button>
+  </div>
+</div>
+
+<div class="warning-banner" id="warningBanner">
+  <span>⚠️</span>
+  <span id="warningText">Траектория выходит за границы стола!</span>
+</div>
+
+<div class="main">
+
+  <div class="left-panel">
+    <div class="tabs">
+      <div class="tab active" data-tab="file"><span>📁</span> Файл</div>
+      <div class="tab" data-tab="material"><span>🪵</span> Материал</div>
+      <div class="tab" data-tab="strategy"><span>🎯</span> Стратегия</div>
+      <div class="tab" data-tab="depth"><span>⏬</span> Глубина</div>
+      <div class="tab" data-tab="advanced"><span>⚙️</span> Доп.</div>
+      <div class="tab" data-tab="export"><span>📤</span> Экспорт</div>
+    </div>
+
+    <div class="tab-content active" data-tab="file">
+      <div class="section">
+        <div class="section-title"><span class="icon">📁</span> Загрузка файла</div>
+        <label class="upload-zone" id="uploadZone" for="fileInput">
+          <div class="icon">🖼️</div>
+          <div class="title">Перетащи файл сюда или кликни</div>
+          <div class="sub">PNG, JPG, JPEG, GIF, WEBP, BMP, SVG<br>.TAP, .NC, .GCODE, .NGC</div>
+          <div class="sub-accent">⌨️ Или <kbd>Ctrl+V</kbd> — вставить из буфера</div>
+        </label>
+        <input type="file" id="fileInput" accept="image/*,.png,.jpg,.jpeg,.gif,.webp,.bmp,.svg,.tap,.nc,.gcode,.ngc,.cnc,.mpf" style="display:none">
+        <div id="fileInfo" style="margin-top:12px;font-size:11px;color:var(--muted);line-height:1.6"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span class="icon">📐</span> Геометрия и трансформации</div>
+        <div class="form-row-inline">
+          <div class="form-row">
+            <label>Ширина (мм) <span class="tooltip"><span class="help-icon">?</span><span class="tip-text">0 = по размеру изображения. Укажи точный размер для масштабирования.</span></span></label>
+            <input type="number" id="widthMM" value="0" step="0.1" min="0">
+          </div>
+          <div class="form-row">
+            <label>Высота (мм)</label>
+            <input type="number" id="heightMM" value="0" step="0.1" min="0">
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Масштаб (%) — если мм не заданы</label>
+          <input type="number" id="scalePercent" value="100" step="1" min="10" max="1000">
+        </div>
+        <div class="form-row-inline">
+          <div class="form-row">
+            <label>Поворот (°)</label>
+            <input type="number" id="rotation" value="0" step="1" min="-360" max="360">
+          </div>
+          <div class="form-row">
+            <label>Режим SVG</label>
+            <select id="svgMode">
+              <option value="vector">Вектор напрямую</option>
+              <option value="raster">Через растр</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-inline">
+          <div class="form-row">
+            <label>Смещение X (мм)</label>
+            <input type="number" id="offsetX" value="0" step="0.1">
+          </div>
+          <div class="form-row">
+            <label>Смещение Y (мм)</label>
+            <input type="number" id="offsetY" value="0" step="0.1">
+          </div>
+        </div>
+        <div class="checkbox-row"><input type="checkbox" id="autoCrop" checked> Авто-обрезка пустых полей</div>
+        <div class="checkbox-row"><input type="checkbox" id="invertImage"> Инвертировать (белый на чёрном)</div>
+        <div class="checkbox-row advanced-only"><input type="checkbox" id="mirrorX"> Зеркало по X</div>
+        <div class="checkbox-row advanced-only"><input type="checkbox" id="mirrorY"> Зеркало по Y</div>
+        <div class="form-row advanced-only">
+          <label>Порог яркости: <span id="thresholdVal">130</span></label>
+          <input type="range" id="threshold" min="0" max="255" value="130">
+        </div>
+        <div style="display:flex;gap:7px;margin-top:12px">
+          <button class="btn btn-ghost" id="resetTransformBtn">↺ Сбросить</button>
+          <button class="btn btn-ghost" id="centerBtn">⊙ По центру</button>
+          <button class="btn btn-ghost advanced-only" id="fitToBedBtn">▣ Вписать в стол</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" data-tab="material">
+      <div class="section">
+        <div class="section-title"><span class="icon">🎯</span> Быстрый пресет материала</div>
+        <div class="preset-grid" id="presetGrid">
+          <div class="preset-btn" data-preset="plywood4"><div class="name">Фанера 4мм</div><div class="info">f=800, z=2мм, Ø3</div></div>
+          <div class="preset-btn" data-preset="plywood8"><div class="name">Фанера 8мм</div><div class="info">f=700, z=2мм, Ø3</div></div>
+          <div class="preset-btn" data-preset="mdf16"><div class="name">МДФ 16мм</div><div class="info">f=600, z=3мм, Ø4</div></div>
+          <div class="preset-btn" data-preset="mdf10"><div class="name">МДФ 10мм</div><div class="info">f=650, z=2.5мм, Ø3</div></div>
+          <div class="preset-btn" data-preset="oak"><div class="name">Бук / Дуб</div><div class="info">f=500, z=2мм, Ø3</div></div>
+          <div class="preset-btn" data-preset="pine"><div class="name">Сосна мягкая</div><div class="info">f=900, z=3мм, Ø3</div></div>
+          <div class="preset-btn" data-preset="acrylic3"><div class="name">Акрил 3мм</div><div class="info">f=400, z=1мм, Ø2</div></div>
+          <div class="preset-btn" data-preset="acrylic5"><div class="name">Акрил 5мм</div><div class="info">f=350, z=1.5мм, Ø3</div></div>
+          <div class="preset-btn" data-preset="aluminum"><div class="name">Алюминий</div><div class="info">f=200, z=0.5мм, Ø3</div></div>
+          <div class="preset-btn" data-preset="plastic"><div class="name">ПВХ пластик</div><div class="info">f=700, z=2мм, Ø3</div></div>
+          <div class="preset-btn" data-preset="foam"><div class="name">Пенопласт</div><div class="info">f=1200, z=5мм, Ø4</div></div>
+          <div class="preset-btn" data-preset="leather"><div class="name">Кожа</div><div class="info">f=600, z=0.5мм, Ø1</div></div>
+        </div>
+        <button class="btn btn-ghost btn-block" id="savePresetBtn" style="margin-top:12px">💾 Сохранить как мой пресет</button>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span class="icon">🪵</span> Параметры станка и инструмента</div>
+        <div class="form-row-inline">
+          <div class="form-row">
+            <label>Стол X (мм) <span class="tooltip"><span class="help-icon">?</span><span class="tip-text">Рабочая область станка по X. Защита от вылета за границы.</span></span></label>
+            <input type="number" id="bedX" value="300" step="10" min="50">
+          </div>
+          <div class="form-row">
+            <label>Стол Y (мм)</label>
+            <input type="number" id="bedY" value="200" step="10" min="50">
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Диаметр фрезы (мм) <span class="tooltip"><span class="help-icon">?</span><span class="tip-text">Диаметр рабочей части. Влияет на радиус внутренних углов и ширину реза.</span></span></label>
+          <input type="number" id="toolDiameter" value="3" step="0.1" min="0.1" max="20">
+        </div>
+        <div class="form-row advanced-only">
+          <label>Тип фрезы</label>
+          <select id="toolType">
+            <option value="flat">Плоская (Flat end)</option>
+            <option value="ball">Сферическая (Ball nose)</option>
+            <option value="v">V-образная (Engraving)</option>
+            <option value="taper">Конусная (Tapered)</option>
+          </select>
+        </div>
+        <div class="form-row advanced-only">
+          <label>Угол V-фрезы (°)</label>
+          <input type="number" id="vAngle" value="60" step="1" min="30" max="180">
+        </div>
+        <div class="form-row-inline">
+          <div class="form-row">
+            <label>Рабочая подача F (мм/мин)</label>
+            <input type="number" id="feedRate" value="800" step="50" min="50">
+          </div>
+          <div class="form-row">
+            <label>Подача врезания (мм/мин)</label>
+            <input type="number" id="plungeRate" value="200" step="50" min="10">
+          </div>
+        </div>
+        <div class="form-row-inline">
+          <div class="form-row">
+            <label>Безопасная Z (мм)</label>
+            <input type="number" id="safeZ" value="5" step="0.5" min="1">
+          </div>
+          <div class="form-row">
+            <label>Шпиндель S (об/мин)</label>
+            <input type="number" id="spindle" value="15000" step="1000" min="1000">
+          </div>
+        </div>
+        <div class="form-row-inline advanced-only">
+          <div class="form-row">
+            <label>Шаг растра (мм)</label>
+            <input type="number" id="rasterStep" value="0.3" step="0.05" min="0.05">
+          </div>
+          <div class="form-row">
+            <label>Перекрытие (%)</label>
+            <input type="number" id="overlap" value="50" step="5" min="0" max="90">
+          </div>
+        </div>
+        <div class="form-row-inline advanced-only">
+          <div class="form-row">
+            <label>Холостой ход G0 (мм/мин)</label>
+            <input type="number" id="rapidRate" value="3000" step="100" min="500">
+          </div>
+          <div class="form-row">
+            <label>Ускорение (мм/с²)</label>
+            <input type="number" id="acceleration" value="500" step="50" min="50">
+          </div>
+        </div>
+      </div>
+
+      <div class="section advanced-only">
+        <div class="section-title"><span class="icon">🎯</span> Нулевая точка</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">
+          <button class="btn btn-ghost" data-origin="tl">↖ Верх-Лево</button>
+          <button class="btn btn-ghost" data-origin="tc">↑ Верх-Центр</button>
+          <button class="btn btn-ghost" data-origin="tr">↗ Верх-Право</button>
+          <button class="btn btn-ghost" data-origin="ml">← Центр-Лево</button>
+          <button class="btn btn-ghost active" data-origin="center" style="background:var(--accent2)">⊙ Центр</button>
+          <button class="btn btn-ghost" data-origin="mr">→ Центр-Право</button>
+          <button class="btn btn-ghost" data-origin="bl">↙ Низ-Лево</button>
+          <button class="btn btn-ghost" data-origin="bc">↓ Низ-Центр</button>
+          <button class="btn btn-ghost" data-origin="br">↘ Низ-Право</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" data-tab="strategy">
+      <div class="section">
+        <div class="section-title"><span class="icon">🎯</span> Режим обработки</div>
+        <div class="form-row">
+          <label>Тип операции</label>
+          <select id="operationMode">
+            <option value="contour">🔤 Раскрой (Контур + Отверстия)</option>
+            <option value="pocket">🕳️ Внутренний карман (Pocket)</option>
+            <option value="clearing">🧹 Очистка снаружи (Clearing)</option>
+            <option value="centerline">➰ По центру линии (Centerline)</option>
+            <option value="outside">🔲 Снаружи линии (Outside)</option>
+            <option value="inside">🔳 Внутри линии (Inside)</option>
+            <option value="engrave">✍️ Гравировка V-фрезой</option>
+            <option value="raster">🖼️ Растровая гравировка</option>
+            <option value="3d">🎨 3D рельеф (Height map)</option>
+            <option value="drill">⚫ Сверловка отверстий</option>
+            <option value="chamfer">📐 Фаска по контуру</option>
+            <option value="fillet">🔘 Скругление углов</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Направление реза <span class="tooltip"><span class="help-icon">?</span><span class="tip-text">Попутное (Climb) — чище кромка. Встречное — меньше сколов на выходе.</span></span></label>
+          <select id="cutDirection">
+            <option value="auto">Авто (оптимально)</option>
+            <option value="climb">Попутное (Climb)</option>
+            <option value="conv">Встречное (Conventional)</option>
+          </select>
+        </div>
+        <div class="form-row advanced-only">
+          <label>Смещение инструмента</label>
+          <select id="toolCompensation">
+            <option value="none">Без компенсации</option>
+            <option value="left">Слева (G41)</option>
+            <option value="right">Справа (G42)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section advanced-only">
+        <div class="section-title"><span class="icon">🌀</span> Сглаживание и аппроксимация</div>
+        <div class="form-row">
+          <label>Плавность кривых (Chaikin): <span id="chaikinVal">6</span></label>
+          <input type="range" id="chaikin" min="0" max="15" value="6">
+          <div style="font-size:10px;color:var(--muted);margin-top:5px">Алгоритм Чайкина + Гаусс убирает ступеньки пикселей</div>
+        </div>
+        <div class="form-row">
+          <label>Допуск аппроксимации (мм): <span id="toleranceVal">0.05</span></label>
+          <input type="range" id="tolerance" min="0.01" max="0.5" step="0.01" value="0.05">
+        </div>
+        <div class="checkbox-row"><input type="checkbox" id="arcApprox" checked> Аппроксимация дугами G2/G3</div>
+        <div class="checkbox-row"><input type="checkbox" id="simplifyPath"> Упрощение (Ramer-Douglas-Peucker)</div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span class="icon">🔧</span> Врезка и мостики</div>
+        <div class="form-row">
+          <label>Тип врезки <span class="tooltip"><span class="help-icon">?</span><span class="tip-text">Дуговая (Arc) — не оставляет следов. Ramp — плавный заход. Helix — спиральная.</span></span></label>
+          <select id="leadInType">
+            <option value="none">Без врезки (вертикально)</option>
+            <option value="arc" selected>Дуговая (Arc lead-in)</option>
+            <option value="ramp">Плавный заход (Ramp)</option>
+            <option value="helix">Спиральная (Helix)</option>
+            <option value="plunge">Вертикальная (Plunge)</option>
+          </select>
+        </div>
+        <div class="form-row-inline">
+          <div class="form-row">
+            <label>Длина врезки (мм)</label>
+            <input type="number" id="leadInLength" value="3" step="0.5" min="0">
+          </div>
+          <div class="form-row">
+            <label>Радиус дуги (мм)</label>
+            <input type="number" id="leadInRadius" value="2" step="0.5" min="0">
+          </div>
+        </div>
+        <div class="checkbox-row"><input type="checkbox" id="enableTabs" checked> Добавлять мостики (Tabs)</div>
+        <div class="form-row-inline-3">
+          <div class="form-row">
+            <label>Ширина (мм)</label>
+            <input type="number" id="tabWidth" value="3" step="0.5" min="0.5">
+          </div>
+          <div class="form-row">
+            <label>Высота (мм)</label>
+            <input type="number" id="tabHeight" value="1" step="0.5" min="0.5">
+          </div>
+          <div class="form-row">
+            <label>Шаг (мм)</label>
+            <input type="number" id="tabStep" value="25" step="5" min="5">
+          </div>
+        </div>
+        <div class="alert alert-info" style="margin-top:10px">💡 Кликни по контуру в превью, чтобы поставить мостик вручную</div>
+      </div>
+
+      <div class="section advanced-only">
+        <div class="section-title"><span class="icon">🦴</span> Зарез углов (Dogbone)</div>
+        <div class="checkbox-row"><input type="checkbox" id="dogbone"> Включить Dogbone</div>
+        <div class="form-row">
+          <label>Тип</label>
+          <select id="dogboneType">
+            <option value="inside">Только внутренние углы</option>
+            <option value="all">Все углы</option>
+            <option value="tbone">T-Bone (горизонтальный)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Размер зареза (мм)</label>
+          <input type="number" id="dogboneSize" value="1" step="0.1" min="0.1">
+        </div>
+      </div>
+
+      <div class="section advanced-only">
+        <div class="section-title"><span class="icon">🔄</span> Оптимизация траектории</div>
+        <div class="checkbox-row"><input type="checkbox" id="sortPaths" checked> Сортировать контуры (минимизировать G0)</div>
+        <div class="checkbox-row"><input type="checkbox" id="mergePaths"> Объединять близкие контуры</div>
+        <div class="checkbox-row"><input type="checkbox" id="skipOpen"> Пропускать открытые линии</div>
+        <div class="checkbox-row"><input type="checkbox" id="detectThin"> Обнаруживать тонкие места (&lt; фрезы)</div>
+        <div class="checkbox-row"><input type="checkbox" id="removeDuplicates"> Удалять дубликаты точек</div>
+      </div>
+    </div>
+
+    <div class="tab-content" data-tab="depth">
+      <div class="section">
+        <div class="section-title"><span class="icon">⏬</span> Глубина обработки</div>
+        <div class="form-row">
+          <label>Общая глубина Z (мм) <span class="tooltip"><span class="help-icon">?</span><span class="tip-text">Положительное значение. Например, 4мм при толщине фанеры 4мм.</span></span></label>
+          <input type="number" id="totalDepth" value="4" step="0.5" min="0.1" max="50">
+        </div>
+        <div class="form-row">
+          <label>Число проходов: <span id="passesVal">2</span></label>
+          <input type="range" id="passes" min="1" max="30" value="2">
+        </div>
+        <div class="form-row">
+          <label>Глубина за один проход (мм)</label>
+          <input type="number" id="depthPerPass" value="2" step="0.1" min="0.1">
+        </div>
+        <div class="checkbox-row"><input type="checkbox" id="autoPasses" checked> Автоматически число проходов</div>
+        <div class="checkbox-row"><input type="checkbox" id="finishPass"> Финишный проход (чистовой)</div>
+        <div class="form-row advanced-only">
+          <label>Припуск на финишный проход (мм)</label>
+          <input type="number" id="finishAllowance" value="0.1" step="0.05" min="0">
+        </div>
+      </div>
+
+      <div class="section advanced-only">
+        <div class="section-title"><span class="icon">📏</span> Выравнивание и Z-коррекция</div>
+        <div class="checkbox-row"><input type="checkbox" id="zProbe"> Использовать Z-датчик перед стартом</div>
+        <div class="form-row">
+          <label>Доп. заглубление (мм)</label>
+          <input type="number" id="zExtra" value="0" step="0.1">
+        </div>
+        <div class="form-row">
+          <label>Z-коррекция по проходам</label>
+          <select id="zDistribution">
+            <option value="equal">Равномерно</option>
+            <option value="decreasing">Убывающая (грубее → чище)</option>
+            <option value="increasing">Возрастающая</option>
+            <option value="custom">Произвольная</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Z-смещение (offset, мм)</label>
+          <input type="number" id="zOffset" value="0" step="0.1">
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span class="icon">📋</span> Структура G-кода</div>
+        <div class="checkbox-row"><input type="checkbox" id="headerG21" checked> Шапка: G21 G54 G90</div>
+        <div class="checkbox-row"><input type="checkbox" id="m30" checked> M30 в конце программы</div>
+        <div class="checkbox-row"><input type="checkbox" id="returnHome" checked> Возврат в X0 Y0 в конце</div>
+        <div class="checkbox-row"><input type="checkbox" id="comments" checked> Комментарии в коде</div>
+        <div class="checkbox-row advanced-only"><input type="checkbox" id="lineNumbers"> Номера строк (N10, N20...)</div>
+        <div class="form-row">
+          <label>Отступы</label>
+          <select id="indentType">
+            <option value="tab">Табуляция</option>
+            <option value="space">Пробелы</option>
+            <option value="none">Без отступов</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" data-tab="advanced">
+      <div class="section">
+        <div class="section-title"><span class="icon">⚙️</span> Расширенные настройки</div>
+        <div class="form-row">
+          <label>Точность координат</label>
+          <select id="precision">
+            <option value="2">2 знака (0.01)</option>
+            <option value="3" selected>3 знака (0.001)</option>
+            <option value="4">4 знака (0.0001)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Единицы измерения</label>
+          <select id="units">
+            <option value="mm">Миллиметры (G21)</option>
+            <option value="inch">Дюймы (G20)</option>
+          </select>
+        </div>
+        <div class="checkbox-row"><input type="checkbox" id="absoluteCoords" checked> Абсолютные координаты (G90)</div>
+        <div class="checkbox-row"><input type="checkbox" id="highSpeed"> Режим высокой скорости (G64)</div>
+        <div class="checkbox-row"><input type="checkbox" id="coolant"> Включить охлаждение (M8)</div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span class="icon">🔧</span> Обработка ошибок</div>
+        <div class="checkbox-row"><input type="checkbox" id="error33Protection" checked> Защита от error:33 (GRBL)</div>
+        <div class="checkbox-row"><input type="checkbox" id="roundCoords" checked> Округлять координаты</div>
+        <div class="checkbox-row"><input type="checkbox" id="removeComments"> Удалить комментарии</div>
+        <div class="checkbox-row"><input type="checkbox" id="compactMode"> Компактный режим (без пробелов)</div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span class="icon">🎨</span> Визуализация</div>
+        <div class="checkbox-row"><input type="checkbox" id="showToolPath" checked> Показывать траекторию</div>
+        <div class="checkbox-row"><input type="checkbox" id="showRapid" checked> Показывать G0 (холостой)</div>
+        <div class="checkbox-row"><input type="checkbox" id="showWorkArea" checked> Показывать рабочую область</div>
+        <div class="checkbox-row"><input type="checkbox" id="showGrid" checked> Показывать сетку</div>
+        <div class="checkbox-row"><input type="checkbox" id="showOrigin" checked> Показывать нулевую точку</div>
+        <div class="checkbox-row"><input type="checkbox" id="showDimensions" checked> Показывать размеры</div>
+      </div>
+    </div>
+
+    <div class="tab-content" data-tab="export">
+      <div class="section">
+        <div class="section-title"><span class="icon">📤</span> Формат файла</div>
+        <div class="form-row">
+          <label>Постпроцессор <span class="tooltip"><span class="help-icon">?</span><span class="tip-text">Выбор контроллера влияет на формат G-кода (G21/G20, M3/M03 и т.д.)</span></span></label>
+          <select id="postProcessor">
+            <option value="inectra">Inectra / NCStudio (.TAP)</option>
+            <option value="grbl">GRBL (.GCODE)</option>
+            <option value="generic">Generic (.NC)</option>
+            <option value="mach3">Mach3 (.TAP)</option>
+            <option value="linuxcnc">LinuxCNC (.ngc)</option>
+            <option value="mach4">Mach4 (.tap)</option>
+            <option value="centroid">Centroid (.cnc)</option>
+            <option value="haas">Haas (.nc)</option>
+            <option value="fanuc">Fanuc (.nc)</option>
+            <option value="siemens">Siemens (.mpf)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Расширение файла</label>
+          <select id="fileExtension">
+            <option value=".TAP">.TAP (Inectra / NCStudio)</option>
+            <option value=".NC">.NC</option>
+            <option value=".GCODE">.GCODE (GRBL)</option>
+            <option value=".TXT">.TXT</option>
+            <option value=".NGC">.NGC (LinuxCNC)</option>
+            <option value=".CNC">.CNC (Centroid)</option>
+            <option value=".MPF">.MPF (Siemens)</option>
+          </select>
+        </div>
+        <div class="checkbox-row advanced-only"><input type="checkbox" id="cleanSpaces" checked> Чистые пробелы (без лишних)</div>
+        <div class="checkbox-row advanced-only"><input type="checkbox" id="uppercase" checked> Верхний регистр (G0, X10.5)</div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span class="icon">💾</span> Расчёт и выгрузка</div>
+        <button class="btn btn-block btn-lg" id="generateBtn" style="margin-bottom:9px">🧮 Рассчитать G-код</button>
+        <button class="btn btn-success btn-block btn-lg" id="downloadCodeBtn" disabled>⬇️ Скачать файл</button>
+        <button class="btn btn-ghost btn-block" id="copyCodeBtn" style="margin-top:9px">📋 Копировать код в буфер</button>
+        <button class="btn btn-ghost btn-block" id="previewCodeBtn" style="margin-top:9px">👁️ Предпросмотр кода</button>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span class="icon">📊</span> Статистика обработки</div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="label">Кадров</div><div class="value" id="statFrames">0</div></div>
+          <div class="stat-card"><div class="label">Размер</div><div class="value" id="statSize">0 KB</div></div>
+          <div class="stat-card"><div class="label">Время</div><div class="value" id="statTime">—</div></div>
+          <div class="stat-card"><div class="label">Длина пути</div><div class="value" id="statLength">0 м</div></div>
+          <div class="stat-card"><div class="label">G0 (холостой)</div><div class="value" id="statG0">0 м</div></div>
+          <div class="stat-card"><div class="label">G1 (рабочий)</div><div class="value" id="statG1">0 м</div></div>
+          <div class="stat-card"><div class="label">Проходов</div><div class="value" id="statPasses">0</div></div>
+          <div class="stat-card"><div class="label">Контуров</div><div class="value" id="statContours">0</div></div>
+          <div class="stat-card"><div class="label">Мостиков</div><div class="value" id="statTabs">0</div></div>
+          <div class="stat-card"><div class="label">Врезок</div><div class="value" id="statLeadIns">0</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="center-panel">
+    <div class="preview-header">
+      <div class="preview-title">📐 2D Траектория <span id="previewStatus" style="color:var(--muted);font-size:11px">Ожидает файл</span></div>
+      <div class="preview-info">
+        <span><span class="dot dot-g0"></span> G0 Холостой</span>
+        <span><span class="dot dot-g1"></span> G1 Рабочий</span>
+        <span><span class="dot dot-tab"></span> Мостики</span>
+        <span><span class="dot dot-arc"></span> Дуги</span>
+      </div>
+      <div class="preview-controls">
+        <button class="btn btn-ghost" id="resetViewBtn" title="Сбросить вид">⊙</button>
+        <button class="btn btn-ghost" id="fitViewBtn" title="Вписать в экран">▣</button>
+        <button class="btn btn-ghost" id="toggleGridBtn" title="Сетка">⊞</button>
+        <button class="btn btn-ghost" id="toggleOriginBtn" title="Показать нули">✛</button>
+        <button class="btn btn-ghost" id="exportImageBtn" title="Экспорт превью">📷</button>
+      </div>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="previewCanvas"></canvas>
+      <div class="canvas-overlay" id="canvasOverlay">
+        <div class="row"><span>X:</span><span class="val" id="cursorX">0.00</span></div>
+        <div class="row"><span>Y:</span><span class="val" id="cursorY">0.00</span></div>
+        <div class="row"><span>Zoom:</span><span class="val" id="zoomLevel">100%</span></div>
+        <div class="row"><span>Размер:</span><span class="val" id="workSize">—</span></div>
+      </div>
+    </div>
+    <div class="simulation-bar">
+      <button class="sim-btn" id="simPlayBtn">▶ Симуляция</button>
+      <button class="sim-btn" id="simStopBtn">⏹ Стоп</button>
+      <div class="sim-progress" id="simProgress"><div class="sim-progress-fill" id="simProgressFill"></div></div>
+      <div style="font-size:11px;color:var(--muted)" id="simFrame">Кадр: 0/0</div>
+      <div class="sim-speed">
+        <button class="active" data-speed="1">1x</button>
+        <button data-speed="5">5x</button>
+        <button data-speed="20">20x</button>
+        <button data-speed="50">50x</button>
+        <button data-speed="100">100x</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="right-panel">
+    <div class="right-tabs">
+      <div class="right-tab active" data-rtab="code">📝 Код</div>
+      <div class="right-tab" data-rtab="log">📋 Лог</div>
+      <div class="right-tab" data-rtab="history">🕐 История</div>
+      <div class="right-tab" data-rtab="info">ℹ️ Инфо</div>
+    </div>
+    <div class="right-content">
+      <div class="right-pane active" data-rtab="code">
+        <div class="code-wrap" id="codeOutput"><div style="color:var(--muted);text-align:center;padding:40px">Нажмите «Рассчитать» для формирования G-кода</div></div>
+      </div>
+      <div class="right-pane" data-rtab="log">
+        <div class="log-wrap" id="logOutput"></div>
+        <div style="padding:10px;border-top:1px solid var(--border)">
+          <button class="btn btn-ghost btn-block" id="clearLogBtn">🗑️ Очистить лог</button>
+        </div>
+      </div>
+      <div class="right-pane" data-rtab="history">
+        <div id="historyList" style="padding:10px;overflow-y:auto;flex:1">
+          <div style="color:var(--muted);text-align:center;padding:20px;font-size:11px">История изменений пуста</div>
+        </div>
+      </div>
+      <div class="right-pane" data-rtab="info">
+        <div style="padding:15px;overflow-y:auto;flex:1;font-size:12px;line-height:1.7">
+          <h3 style="color:var(--accent);margin-bottom:12px">📖 О программе</h3>
+          <p style="color:var(--text2);margin-bottom:12px">TALAS PROFI v8.0 MEGA — профессиональная CAM-система для ЧПУ станков.</p>
+          <h4 style="color:var(--purple);margin:15px 0 8px">🎯 Возможности:</h4>
+          <ul style="color:var(--muted);padding-left:20px;margin-bottom:12px">
+            <li>Загрузка PNG, JPG, SVG, G-код</li>
+            <li>Вставка из буфера (Ctrl+V)</li>
+            <li>Drag-n-drop файлов</li>
+            <li>12 режимов обработки</li>
+            <li>10+ постпроцессоров</li>
+            <li>Симуляция траектории</li>
+            <li>Сохранение проектов</li>
+            <li>Undo/Redo история</li>
+            <li>Ручные мостики</li>
+            <li>Автоматическая оптимизация</li>
+          </ul>
+          <h4 style="color:var(--purple);margin:15px 0 8px">⌨️ Горячие клавиши:</h4>
+          <div style="color:var(--muted)">
+            <div><kbd>Ctrl+V</kbd> — Вставить из буфера</div>
+            <div><kbd>Ctrl+Z</kbd> — Отмена</div>
+            <div><kbd>Ctrl+Y</kbd> — Повтор</div>
+            <div><kbd>Ctrl+S</kbd> — Сохранить проект</div>
+            <div><kbd>Ctrl+O</kbd> — Открыть проект</div>
+            <div><kbd>Space</kbd> — Симуляция</div>
+            <div><kbd>Esc</kbd> — Стоп симуляции</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<div class="paste-hint" id="pasteHint">✅ Картинка вставлена из буфера!</div>
+
+<div class="context-menu" id="contextMenu">
+  <div class="context-menu-item" data-action="addTab">🔧 Добавить мостик здесь</div>
+  <div class="context-menu-item" data-action="removeTab">🗑️ Удалить ближайший мостик</div>
+  <div class="context-menu-divider"></div>
+  <div class="context-menu-item" data-action="resetView">⊙ Сбросить вид</div>
+  <div class="context-menu-item" data-action="fitView">▣ Вписать в экран</div>
+  <div class="context-menu-divider"></div>
+  <div class="context-menu-item" data-action="copyCoords">📋 Копировать координаты</div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<div class="shortcut-hint">
+  <kbd>Ctrl+V</kbd> Вставить · <kbd>Ctrl+Z</kbd> Отмена · <kbd>Space</kbd> Симуляция
+</div>
+
+<script>
+// ============ GLOBAL STATE ============
+const STATE = {
+  file: null, imageData: null, contours: [], paths: [], gcode: '',
+  transform: { scale: 1, offsetX: 0, offsetY: 0, rotation: 0 },
+  view: { zoom: 1, panX: 0, panY: 0 },
+  manualTabs: [],
+  history: [], historyIndex: -1,
+  simulation: { playing: false, frame: 0, speed: 1, timer: null },
+  showGrid: true, showOrigin: true,
+  proMode: false,
+  cursorX: 0, cursorY: 0
+};
+
+// ============ PRESETS ============
+const PRESETS = {
+  plywood4: { feedRate:800, plungeRate:200, totalDepth:4, depthPerPass:2, toolDiameter:3, spindle:15000 },
+  plywood8: { feedRate:700, plungeRate:180, totalDepth:8, depthPerPass:2, toolDiameter:3, spindle:15000 },
+  mdf16: { feedRate:600, plungeRate:150, totalDepth:16, depthPerPass:3, toolDiameter:4, spindle:18000 },
+  mdf10: { feedRate:650, plungeRate:160, totalDepth:10, depthPerPass:2.5, toolDiameter:3, spindle:16000 },
+  oak: { feedRate:500, plungeRate:100, totalDepth:4, depthPerPass:2, toolDiameter:3, spindle:16000 },
+  pine: { feedRate:900, plungeRate:220, totalDepth:6, depthPerPass:3, toolDiameter:3, spindle:15000 },
+  acrylic3: { feedRate:400, plungeRate:80, totalDepth:3, depthPerPass:1, toolDiameter:2, spindle:14000 },
+  acrylic5: { feedRate:350, plungeRate:70, totalDepth:5, depthPerPass:1.5, toolDiameter:3, spindle:14000 },
+  aluminum: { feedRate:200, plungeRate:50, totalDepth:2, depthPerPass:0.5, toolDiameter:3, spindle:12000 },
+  plastic: { feedRate:700, plungeRate:180, totalDepth:4, depthPerPass:2, toolDiameter:3, spindle:15000 },
+  foam: { feedRate:1200, plungeRate:300, totalDepth:10, depthPerPass:5, toolDiameter:4, spindle:12000 },
+  leather: { feedRate:600, plungeRate:120, totalDepth:1, depthPerPass:0.5, toolDiameter:1, spindle:18000 }
+};
+
+// ============ UTILS ============
+const $ = id => document.getElementById(id);
+const val = id => { const e=$(id); return e ? (e.type==='checkbox'?e.checked:e.value) : null; };
+const setVal = (id,v) => { const e=$(id); if(!e)return; if(e.type==='checkbox')e.checked=v; else e.value=v; };
+
+function log(msg, type='info'){
+  const out=$('logOutput');
+  const t=new Date().toLocaleTimeString();
+  const e=document.createElement('div');
+  e.className='log-entry';
+  e.innerHTML=`<span class="log-time">[${t}]</span><span class="log-msg log-${type}">${msg}</span>`;
+  out.appendChild(e);
+  out.scrollTop=out.scrollHeight;
+}
+
+function toast(msg, type='info'){
+  const c=$('toastContainer');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.textContent=msg;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(120%)';setTimeout(()=>t.remove(),300)},3000);
+}
+
+function showPasteHint(){
+  const h=$('pasteHint');
+  h.style.display='block';
+  h.style.animation='none';
+  h.offsetHeight;
+  h.style.animation='fadeInOut 2.5s';
+  setTimeout(()=>h.style.display='none',2500);
+}
+
+function showModal(html){
+  $('modalContent').innerHTML=html;
+  $('modalBg').classList.add('show');
+}
+function closeModal(){$('modalBg').classList.remove('show')}
+$('modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal()});
+
+function setDownloadReady(ready){
+  const disabled = !ready || !STATE.gcode;
+  $('topDownloadBtn').disabled = disabled;
+  $('downloadCodeBtn').disabled = disabled;
+}
+
+function invalidateCalculation(){
+  STATE.gcode = '';
+  setDownloadReady(false);
+}
+
+// ============ TABS ============
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.querySelector(`.tab-content[data-tab="${t.dataset.tab}"]`).classList.add('active');
+  });
+});
+document.querySelectorAll('.right-tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.right-tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.right-pane').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.querySelector(`.right-pane[data-rtab="${t.dataset.rtab}"]`).classList.add('active');
+  });
+});
+
+// ============ MODE SWITCH ============
+$('modeSwitch').addEventListener('click',()=>{
+  STATE.proMode=!STATE.proMode;
+  document.body.classList.toggle('pro-mode',STATE.proMode);
+  $('modeIcon').textContent=STATE.proMode?'⚙️':'🎯';
+  $('modeText').textContent=STATE.proMode?'Профи':'Новичок';
+  $('modeSwitch').classList.toggle('active',STATE.proMode);
+  toast(STATE.proMode?'Режим Профи — все настройки доступны':'Режим Новичок — только основные','success');
+  log(STATE.proMode?'Включён режим Профи':'Включён режим Новичок','info');
+});
+
+// ============ HISTORY (UNDO/REDO) ============
+function snapshotState(){
+  const snap={};
+  document.querySelectorAll('input,select').forEach(el=>{
+    if(el.id && el.type!=='file') snap[el.id]=el.type==='checkbox'?el.checked:el.value;
+  });
+  return snap;
+}
+function pushHistory(action='Изменение'){
+  STATE.history=STATE.history.slice(0,STATE.historyIndex+1);
+  STATE.history.push({snap:snapshotState(),action,time:new Date().toLocaleTimeString()});
+  STATE.historyIndex=STATE.history.length-1;
+  if(STATE.history.length>100){STATE.history.shift();STATE.historyIndex--}
+  renderHistory();
+}
+function restoreSnapshot(snap){
+  Object.keys(snap).forEach(id=>{
+    const el=$(id);
+    if(el && el.type!=='file'){
+      if(el.type==='checkbox')el.checked=snap[id];
+      else el.value=snap[id];
+    }
+  });
+  invalidateCalculation();
+  updateAllDisplays();
+  if(STATE.imageData)processImage();
+}
+function renderHistory(){
+  const list=$('historyList');
+  if(!STATE.history.length){
+    list.innerHTML='<div style="color:var(--muted);text-align:center;padding:20px;font-size:11px">История пуста</div>';
+    return;
+  }
+  list.innerHTML=STATE.history.map((h,i)=>`
+    <div style="padding:7px 11px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;margin-bottom:6px;font-size:11px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:all .2s;${i===STATE.historyIndex?'border-color:var(--success);background:rgba(63,185,80,.1)':''}" data-idx="${i}">
+      <span style="font-weight:500">${h.action}</span>
+      <span style="color:var(--muted);font-size:10px">${h.time}</span>
+    </div>
+  `).join('');
+  list.querySelectorAll('[data-idx]').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const idx=parseInt(el.dataset.idx);
+      STATE.historyIndex=idx;
+      restoreSnapshot(STATE.history[idx].snap);
+      renderHistory();
+      toast('Восстановлено: '+STATE.history[idx].action,'success');
+    });
+  });
+}
+$('undoBtn').addEventListener('click',()=>{
+  if(STATE.historyIndex>0){
+    STATE.historyIndex--;
+    restoreSnapshot(STATE.history[STATE.historyIndex].snap);
+    renderHistory();
+    toast('↶ Отмена','info');
+  }
+});
+$('redoBtn').addEventListener('click',()=>{
+  if(STATE.historyIndex<STATE.history.length-1){
+    STATE.historyIndex++;
+    restoreSnapshot(STATE.history[STATE.historyIndex].snap);
+    renderHistory();
+    toast('↷ Повтор','info');
+  }
+});
+
+// ============ FILE UPLOAD ============
+const uploadZone=$('uploadZone');
+const fileInput=$('fileInput');
+
+uploadZone.addEventListener('dragover',e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  uploadZone.classList.add('drag');
+});
+uploadZone.addEventListener('dragleave',e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  uploadZone.classList.remove('drag');
+});
+uploadZone.addEventListener('drop',e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  uploadZone.classList.remove('drag');
+  if(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length>0){
+    handleFile(e.dataTransfer.files[0]);
+  }
+});
+
+document.addEventListener('dragover',e=>{
+  e.preventDefault();
+  uploadZone.classList.add('drag');
+});
+document.addEventListener('dragleave',e=>{
+  if(!e.relatedTarget || e.relatedTarget===document.documentElement){
+    uploadZone.classList.remove('drag');
+  }
+});
+document.addEventListener('drop',e=>{
+  e.preventDefault();
+  uploadZone.classList.remove('drag');
+  if(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length>0){
+    handleFile(e.dataTransfer.files[0]);
+  }
+});
+
+fileInput.addEventListener('change',e=>{
+  if(e.target.files && e.target.files.length>0){
+    const file = e.target.files[0];
+    handleFile(file);
+    e.target.value='';
+  }
+});
+
+document.addEventListener('paste',e=>{
+  const active=document.activeElement;
+  if(active&&(active.tagName==='INPUT'||active.tagName==='TEXTAREA')&&active.type!=='file'){
+    return;
+  }
+  
+  const clipboard=e.clipboardData||window.clipboardData;
+  if(!clipboard)return;
+
+  if(clipboard.files && clipboard.files.length>0){
+    e.preventDefault();
+    const f=clipboard.files[0];
+    log(`📋 Вставлено из буфера (${(f.size/1024).toFixed(1)} KB)`,'success');
+    toast('Файл вставлен из буфера!','success');
+    showPasteHint();
+    handleFile(f);
+    return;
+  }
+  
+  const items=clipboard.items;
+  if(!items)return;
+  
+  for(let i=0;i<items.length;i++){
+    const item=items[i];
+    if(item.type.indexOf('image')!==-1){
+      e.preventDefault();
+      const blob=item.getAsFile();
+      if(!blob)continue;
+      const ext=blob.type.split('/')[1]||'png';
+      const namedFile=new File([blob],`clipboard_${Date.now()}.${ext}`,{type:blob.type});
+      log(`📋 Вставлено из буфера (${(namedFile.size/1024).toFixed(1)} KB)`,'success');
+      toast('Картинка вставлена из буфера!','success');
+      showPasteHint();
+      handleFile(namedFile);
+      return;
+    }
+    
+    if(item.type==='text/plain'){
+      item.getAsString(text=>{
+        text=text.trim();
+        if(text.match(/^https?:\/\/.+\.(png|jpg|jpeg|gif|webp|bmp|svg)/i)){
+          log(`🌐 Загрузка по URL: ${text}`,'info');
+          toast('Загружаем картинку...','info');
+          fetch(text)
+            .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()})
+            .then(blob=>{
+              const ext=text.split('.').pop().split('?')[0]||'png';
+              const namedFile=new File([blob],`url_${Date.now()}.${ext}`,{type:blob.type});
+              handleFile(namedFile);
+              toast('Картинка загружена!','success');
+              showPasteHint();
+            })
+            .catch(err=>{
+              log('Ошибка: '+err.message,'error');
+              toast('Не удалось загрузить','error');
+            });
+        }
+      });
+    }
+  }
+});
+
+function handleFile(file){
+  if(!file)return;
+  STATE.file=file;
+  invalidateCalculation();
+  const ext=(file.name.split('.').pop()||'').toLowerCase();
+  const size=(file.size/1024).toFixed(1);
+  $('fileInfo').innerHTML=`📎 <b>${escapeHtml(file.name)}</b><br>Размер: ${size} KB · Тип: ${(ext||file.type||'FILE').toUpperCase()}<br>Загружено: ${new Date().toLocaleTimeString()}`;
+  log(`✅ Загружен: ${file.name} (${size} KB)`,'success');
+  
+  const isImageByMime = file.type && file.type.startsWith('image/') && !file.type.includes('svg');
+  const isImageByExt = ['png','jpg','jpeg','gif','webp','bmp'].includes(ext);
+
+  if(isImageByMime || isImageByExt){
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const img=new Image();
+      img.onload=()=>{
+        STATE.imageData=img;
+        STATE.manualTabs=[];
+        log(`🖼️ Изображение: ${img.width}×${img.height} px`,'info');
+        setVal('widthMM',(img.width*0.1).toFixed(1));
+        setVal('heightMM',(img.height*0.1).toFixed(1));
+        processImage();
+        $('previewStatus').textContent='Изображение загружено — нажмите «Рассчитать»';
+        toast('Фото загружено!','success');
+        pushHistory('Загрузка изображения');
+      };
+      img.onerror=()=>{
+        log('❌ Ошибка декодирования изображения','error');
+        toast('Не удалось открыть картинку','error');
+      };
+      img.src=e.target.result;
+    };
+    reader.onerror=()=>{
+      log('❌ Ошибка чтения файла','error');
+      toast('Не удалось прочитать файл','error');
+    };
+    reader.readAsDataURL(file);
+  } 
+  else if(ext==='svg' || (file.type && file.type.includes('svg'))){
+    const reader=new FileReader();
+    reader.onload=e=>{
+      STATE.svgData=e.target.result;
+      STATE.manualTabs=[];
+      log('📐 SVG загружен','success');
+      processSVG();
+      $('previewStatus').textContent='SVG загружен — нажмите «Рассчитать»';
+      toast('SVG загружен!','success');
+      pushHistory('Загрузка SVG');
+    };
+    reader.readAsText(file);
+  } 
+  else if(['tap','nc','gcode','ngc','cnc','mpf','txt'].includes(ext)){
+    const reader=new FileReader();
+    reader.onload=e=>{
+      log('📝 G-код загружен, парсинг...','info');
+      parseGCode(e.target.result);
+      STATE.gcode = e.target.result;
+      setDownloadReady(true);
+      $('previewStatus').textContent='G-код загружен';
+      toast('G-код загружен!','success');
+      pushHistory('Загрузка G-кода');
+    };
+    reader.readAsText(file);
+  } 
+  else {
+    log(`❌ Неподдерживаемый формат: ${ext}`,'error');
+    toast('Формат не поддерживается','error');
+  }
+}
+
+// ============ IMAGE PROCESSING ============
+function processImage(){
+  if(!STATE.imageData)return;
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d');
+  const img=STATE.imageData;
+  canvas.width=img.width;canvas.height=img.height;
+  ctx.fillStyle='#ffffff';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(img,0,0);
+  const data=ctx.getImageData(0,0,canvas.width,canvas.height);
+  const threshold=parseInt(val('threshold'));
+  const invert=val('invertImage');
+  const w=canvas.width,h=canvas.height;
+  const binary=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++){
+    const r=data.data[i*4],g=data.data[i*4+1],b=data.data[i*4+2];
+    const gray=0.299*r+0.587*g+0.114*b;
+    binary[i]=(invert?(gray>threshold):(gray<threshold))?1:0;
+  }
+  const visited=new Uint8Array(w*h);
+  const dirs=[[1,0],[0,1],[-1,0],[0,-1]];
+  const contours=[];
+  for(let y=1;y<h-1;y++){
+    for(let x=1;x<w-1;x++){
+      const idx=y*w+x;
+      if(binary[idx]&&!visited[idx]){
+        const contour=traceContour(binary,visited,x,y,w,h,dirs);
+        if(contour.length>10)contours.push(contour);
+      }
+    }
+  }
+  STATE.contours=contours;
+  log(`🔍 Найдено контуров: ${contours.length}`,'success');
+  STATE.paths=buildPaths(contours);
+  drawPreview();
+}
+
+function traceContour(binary,visited,sx,sy,w,h,dirs){
+  const contour=[];
+  let x=sx,y=sy,dir=0,steps=0,maxSteps=w*h;
+  do{
+    contour.push([x,y]);
+    visited[y*w+x]=1;
+    let found=false;
+    for(let i=0;i<4;i++){
+      const nd=(dir+3-i+4)%4;
+      const nx=x+dirs[nd][0],ny=y+dirs[nd][1];
+      if(nx>=0&&nx<w&&ny>=0&&ny<h&&binary[ny*w+nx]&&!visited[ny*w+nx]){
+        x=nx;y=ny;dir=nd;found=true;break;
+      }
+    }
+    if(!found)break;
+    steps++;
+  }while((x!==sx||y!==sy)&&steps<maxSteps);
+  return contour;
+}
+
+function processSVG(){
+  log('🔄 SVG → растр','info');
+  const img=new Image();
+  const svg64=btoa(unescape(encodeURIComponent(STATE.svgData)));
+  img.onload=()=>{
+    STATE.imageData=img;
+    setVal('widthMM',(img.width*0.1).toFixed(1));
+    setVal('heightMM',(img.height*0.1).toFixed(1));
+    processImage();
+  };
+  img.onerror=()=>{log('❌ Ошибка обработки SVG','error')};
+  img.src='data:image/svg+xml;base64,'+svg64;
+}
+
+function parseGCode(text){
+  const lines=text.split('\n');
+  const paths=[];
+  let currentPath=null,x=0,y=0;
+  lines.forEach(line=>{
+    line=line.replace(/\(.*?\)/g,'').trim();
+    if(!line||line.startsWith(';'))return;
+    const g=(line.match(/G(\d+)/)||[])[1];
+    const xm=(line.match(/X([-\d.]+)/)||[])[1];
+    const ym=(line.match(/Y([-\d.]+)/)||[])[1];
+    if(xm)x=parseFloat(xm);
+    if(ym)y=parseFloat(ym);
+    if(g==='0'||g==='1'){
+      if(!currentPath)currentPath={type:g==='0'?'G0':'G1',points:[]};
+      currentPath.points.push([x,y]);
+    } else if(currentPath&&currentPath.points.length>1){
+      paths.push(currentPath);currentPath=null;
+    }
+  });
+  if(currentPath&&currentPath.points.length>1)paths.push(currentPath);
+  STATE.paths=paths;
+  log(`✅ Распарсено путей: ${paths.length}`,'success');
+  drawPreview();
+  renderCode(text);
+}
+
+// ============ PATH BUILDING ============
+function buildPaths(contours){
+  const w=STATE.imageData.width,h=STATE.imageData.height;
+  const widthMM=parseFloat(val('widthMM'))||w*0.1;
+  const heightMM=parseFloat(val('heightMM'))||h*0.1;
+  const sx=widthMM/w,sy=heightMM/h;
+  const paths=[];
+  contours.forEach((c,idx)=>{
+    if(c.length<3)return;
+    let smoothed=val('chaikin')>0?chaikinSmooth(c,parseInt(val('chaikin'))):c;
+    const pts=smoothed.map(p=>[p[0]*sx,p[1]*sy]);
+    paths.push({type:'contour',points:pts,index:idx,closed:isClosed(pts),length:pathLength(pts)});
+  });
+  if(val('sortPaths')){
+    const sorted=[];
+    const remaining=[...paths];
+    let cur=[0,0];
+    while(remaining.length){
+      let best=-1,bestDist=Infinity;
+      remaining.forEach((p,i)=>{
+        const d=Math.hypot(p.points[0][0]-cur[0],p.points[0][1]-cur[1]);
+        if(d<bestDist){bestDist=d;best=i}
+      });
+      sorted.push(remaining[best]);
+      cur=remaining[best].points[remaining[best].points.length-1];
+      remaining.splice(best,1);
+    }
+    return sorted;
+  }
+  return paths;
+}
+
+function chaikinSmooth(pts,iter){
+  let res=pts;
+  for(let i=0;i<iter;i++){
+    const next=[];
+    for(let j=0;j<res.length-1;j++){
+      const p1=res[j],p2=res[j+1];
+      next.push([p1[0]*0.75+p2[0]*0.25,p1[1]*0.75+p2[1]*0.25]);
+      next.push([p1[0]*0.25+p2[0]*0.75,p1[1]*0.25+p2[1]*0.75]);
+    }
+    res=next;
+  }
+  return res;
+}
+function isClosed(pts){
+  if(pts.length<3)return false;
+  return Math.hypot(pts[0][0]-pts[pts.length-1][0],pts[0][1]-pts[pts.length-1][1])<0.5;
+}
+function pathLength(pts){
+  let l=0;
+  for(let i=1;i<pts.length;i++)l+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  return l;
+}
+
+// ============ G-CODE GENERATION ============
+function generateGCode(){
+  if(!STATE.paths.length){toast('Нет траектории! Сначала загрузите файл.','error');return null}
+  const lines=[];
+  const precision=parseInt(val('precision'))||3;
+  const round=v=>parseFloat(v).toFixed(precision);
+  
+  if(val('headerG21')){
+    lines.push('%');
+    lines.push('O1001 (TALAS PROFI v8.0 MEGA)');
+    lines.push('(Дата: '+new Date().toLocaleString()+')');
+    lines.push('G21 G90 G54');
+    lines.push('G17 G40 G49');
+  }
+  lines.push(`G0 Z${round(val('safeZ'))}`);
+  lines.push(`M3 S${val('spindle')}`);
+  lines.push('G4 P1.0 (Пауза 1с — раскрутка шпинделя)');
+  
+  const feedRate=val('feedRate');
+  const plungeRate=val('plungeRate');
+  const totalDepth=parseFloat(val('totalDepth'));
+  const depthPerPass=parseFloat(val('depthPerPass'));
+  const passes=Math.max(1,Math.ceil(totalDepth/depthPerPass));
+  const tabEnabled=val('enableTabs');
+  const tabHeight=parseFloat(val('tabHeight'));
+  const leadInType=val('leadInType');
+  const leadInLen=parseFloat(val('leadInLength'));
+  
+  let g0Length=0,g1Length=0,tabCount=0,leadInCount=0;
+  let curX=0,curY=0;
+  
+  STATE.paths.forEach((path,pi)=>{
+    if(path.points.length<2)return;
+    if(val('comments'))lines.push(`\n(--- Контур #${pi+1}, ${path.points.length} точек, длина: ${path.length.toFixed(1)}мм ---)`);
+    
+    for(let pass=0;pass<passes;pass++){
+      const z=-Math.min(totalDepth,(pass+1)*depthPerPass);
+      const start=path.points[0];
+      lines.push(`G0 X${round(start[0]+parseFloat(val('offsetX')))} Y${round(start[1]+parseFloat(val('offsetY')))}`);
+      g0Length+=Math.hypot(start[0]-curX,start[1]-curY);
+      curX=start[0];curY=start[1];
+      
+      if(leadInType!=='none'&&leadInLen>0&&path.points.length>2){
+        const p1=path.points[0],p2=path.points[1];
+        const dx=p2[0]-p1[0],dy=p2[1]-p1[1];
+        const len=Math.hypot(dx,dy);
+        if(len>0){
+          const ux=dx/len,uy=dy/len;
+          const startX=p1[0]-ux*leadInLen;
+          const startY=p1[1]-uy*leadInLen;
+          if(leadInType==='arc'){
+            lines.push(`G0 Z${round(parseFloat(val('safeZ')-0.5))}`);
+            lines.push(`G0 X${round(startX)} Y${round(startY)}`);
+            lines.push(`G1 Z${round(z)} F${plungeRate}`);
+            lines.push(`G1 X${round(p1[0])} Y${round(p1[1])} F${feedRate}`);
+            g1Length+=leadInLen;
+            leadInCount++;
+          } else if(leadInType==='ramp'){
+            lines.push(`G0 X${round(startX)} Y${round(startY)}`);
+            lines.push(`G1 X${round(p1[0])} Y${round(p1[1])} Z${round(z)} F${feedRate}`);
+            g1Length+=leadInLen;
+            leadInCount++;
+          }
+          curX=p1[0];curY=p1[1];
+        } else {
+          lines.push(`G1 Z${round(z)} F${plungeRate}`);
+        }
+      } else {
+        lines.push(`G1 Z${round(z)} F${plungeRate}`);
+      }
+      
+      let distSinceTab=0;
+      for(let i=1;i<path.points.length;i++){
+        const p=path.points[i];
+        const px=p[0]+parseFloat(val('offsetX'));
+        const py=p[1]+parseFloat(val('offsetY'));
+        
+        let currentZ=z;
+        if(tabEnabled&&path.closed){
+          distSinceTab+=Math.hypot(p[0]-path.points[i-1][0],p[1]-path.points[i-1][1]);
+          if(distSinceTab>=parseFloat(val('tabStep'))){
+            distSinceTab=0;
+            currentZ=Math.max(z,-tabHeight);
+            tabCount++;
+          }
+        }
+        STATE.manualTabs.forEach(mt=>{
+          if(Math.hypot(p[0]-mt.x,p[1]-mt.y)<2){
+            currentZ=Math.max(z,-tabHeight);
+            tabCount++;
+          }
+        });
+        
+        lines.push(`G1 X${round(px)} Y${round(py)} Z${round(currentZ)} F${feedRate}`);
+        g1Length+=Math.hypot(px-curX,py-curY);
+        curX=px;curY=py;
+      }
+      
+      lines.push(`G0 Z${round(parseFloat(val('safeZ')))}`);
+      g0Length+=Math.abs(parseFloat(val('safeZ'))-z);
+    }
+  });
+  
+  if(val('returnHome'))lines.push('G0 X0 Y0');
+  lines.push('M5');
+  if(val('m30'))lines.push('M30');
+  lines.push('%');
+  
+  const code=lines.join('\n');
+  const totalLength=g0Length+g1Length;
+  
+  $('statFrames').textContent=lines.length;
+  $('statSize').textContent=(code.length/1024).toFixed(1)+' KB';
+  $('statLength').textContent=(totalLength/1000).toFixed(2)+' м';
+  $('statG0').textContent=(g0Length/1000).toFixed(2)+' м';
+  $('statG1').textContent=(g1Length/1000).toFixed(2)+' м';
+  $('statPasses').textContent=passes;
+  $('statContours').textContent=STATE.paths.length;
+  $('statTabs').textContent=tabCount;
+  $('statLeadIns').textContent=leadInCount;
+  
+  const accel=parseFloat(val('acceleration'))||500;
+  const time=estimateTime(STATE.paths,parseFloat(feedRate),parseFloat(plungeRate),parseFloat(val('rapidRate')),accel,totalDepth,passes,depthPerPass);
+  const mins=Math.floor(time/60);
+  const secs=Math.floor(time%60);
+  $('statTime').textContent=`${mins}:${secs.toString().padStart(2,'0')}`;
+  
+  return code;
+}
+
+function estimateTime(paths,feed,plunge,rapid,accel,totalDepth,passes,dpp){
+  let t=0;
+  paths.forEach(p=>{
+    for(let pass=0;pass<passes;pass++){
+      t+=Math.abs(dpp)/plunge*60;
+      for(let i=1;i<p.points.length;i++){
+        const seg=Math.hypot(p.points[i][0]-p.points[i-1][0],p.points[i][1]-p.points[i-1][1]);
+        const maxV=Math.sqrt(2*accel*seg);
+        const v=Math.min(feed,maxV);
+        const accelDist=v*v/(2*accel);
+        if(seg<2*accelDist){t+=2*Math.sqrt(seg/accel)}
+        else{t+=2*(v/accel)+(seg-2*accelDist)/v}
+        t*=60/1000;
+      }
+      t+=Math.abs(totalDepth/passes)/rapid*60;
+    }
+  });
+  return t;
+}
+
+// ============ CANVAS PREVIEW ============
+const canvas=$('previewCanvas');
+const ctx=canvas.getContext('2d');
+let canvasW,canvasH;
+
+function resizeCanvas(){
+  const wrap=canvas.parentElement;
+  canvas.width=wrap.clientWidth;
+  canvas.height=wrap.clientHeight;
+  canvasW=canvas.width;canvasH=canvas.height;
+  drawPreview();
+}
+window.addEventListener('resize',resizeCanvas);
+
+function drawPreview(){
+  if(!canvasW || !canvasH) return;
+  ctx.fillStyle='#0a0e14';
+  ctx.fillRect(0,0,canvasW,canvasH);
+  
+  const bedX=parseFloat(val('bedX'))||300;
+  const bedY=parseFloat(val('bedY'))||200;
+  const scaleX=canvasW/bedX;
+  const scaleY=canvasH/bedY;
+  const scale=Math.min(scaleX,scaleY)*0.9*STATE.view.zoom;
+  const centerX=canvasW/2+STATE.view.panX;
+  const centerY=canvasH/2+STATE.view.panY;
+  
+  if(STATE.showGrid){
+    ctx.strokeStyle='rgba(48,54,61,0.5)';
+    ctx.lineWidth=1;
+    const gridSize=10*scale;
+    if(gridSize > 2){
+      for(let x=centerX-bedX*scale/2;x<centerX+bedX*scale/2;x+=gridSize){
+        ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvasH);ctx.stroke();
+      }
+      for(let y=centerY-bedY*scale/2;y<centerY+bedY*scale/2;y+=gridSize){
+        ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvasW,y);ctx.stroke();
+      }
+    }
+  }
+  
+  ctx.strokeStyle='#58a6ff';
+  ctx.lineWidth=2;
+  ctx.strokeRect(centerX-bedX*scale/2,centerY-bedY*scale/2,bedX*scale,bedY*scale);
+  
+  if(STATE.showOrigin){
+    ctx.strokeStyle='#f85149';
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(centerX-15,centerY);ctx.lineTo(centerX+15,centerY);
+    ctx.moveTo(centerX,centerY-15);ctx.lineTo(centerX,centerY+15);
+    ctx.stroke();
+    ctx.fillStyle='#f85149';
+    ctx.font='10px monospace';
+    ctx.fillText('X0 Y0',centerX+5,centerY-5);
+  }
+  
+  if(STATE.imageData){
+    const w=STATE.imageData.width,h=STATE.imageData.height;
+    const widthMM=parseFloat(val('widthMM'))||w*0.1;
+    const heightMM=parseFloat(val('heightMM'))||h*0.1;
+    const iw=widthMM*scale,ih=heightMM*scale;
+    ctx.globalAlpha=0.35;
+    ctx.drawImage(STATE.imageData,centerX-iw/2,centerY-ih/2,iw,ih);
+    ctx.globalAlpha=1;
+  }
+  
+  if(STATE.paths.length){
+    STATE.paths.forEach(path=>{
+      if(path.points.length<2)return;
+      ctx.strokeStyle='#3fb950';
+      ctx.setLineDash([]);
+      ctx.lineWidth=1.5;
+      ctx.beginPath();
+      ctx.moveTo(centerX+path.points[0][0]*scale,centerY-path.points[0][1]*scale);
+      for(let i=1;i<path.points.length;i++){
+        const p=path.points[i];
+        ctx.lineTo(centerX+p[0]*scale,centerY-p[1]*scale);
+      }
+      ctx.stroke();
+    });
+    
+    STATE.manualTabs.forEach(mt=>{
+      ctx.fillStyle='#ff9f40';
+      ctx.beginPath();
+      ctx.arc(centerX+mt.x*scale,centerY-mt.y*scale,5,0,Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle='#fff';
+      ctx.lineWidth=1.5;
+      ctx.stroke();
+    });
+  }
+  
+  $('zoomLevel').textContent=Math.round(STATE.view.zoom*100)+'%';
+  if(STATE.imageData){
+    const w=STATE.imageData.width,h=STATE.imageData.height;
+    const widthMM=parseFloat(val('widthMM'))||w*0.1;
+    const heightMM=parseFloat(val('heightMM'))||h*0.1;
+    $('workSize').textContent=`${widthMM.toFixed(1)}×${heightMM.toFixed(1)}мм`;
+  }
+}
+
+let isDragging=false,lastMouse={x:0,y:0};
+canvas.addEventListener('mousedown',e=>{
+  if(e.button===0){isDragging=true;lastMouse={x:e.clientX,y:e.clientY};canvas.classList.add('grabbing')}
+});
+canvas.addEventListener('mousemove',e=>{
+  const rect=canvas.getBoundingClientRect();
+  const mx=e.clientX-rect.left,my=e.clientY-rect.top;
+  const bedX=parseFloat(val('bedX'))||300;
+  const bedY=parseFloat(val('bedY'))||200;
+  const scaleX=canvasW/bedX,scaleY=canvasH/bedY;
+  const scale=Math.min(scaleX,scaleY)*0.9*STATE.view.zoom;
+  const centerX=canvasW/2+STATE.view.panX;
+  const centerY=canvasH/2+STATE.view.panY;
+  STATE.cursorX=(mx-centerX)/scale;
+  STATE.cursorY=(centerY-my)/scale;
+  $('cursorX').textContent=STATE.cursorX.toFixed(2);
+  $('cursorY').textContent=STATE.cursorY.toFixed(2);
+  
+  if(isDragging){
+    STATE.view.panX+=e.clientX-lastMouse.x;
+    STATE.view.panY+=e.clientY-lastMouse.y;
+    lastMouse={x:e.clientX,y:e.clientY};
+    drawPreview();
+  }
+});
+canvas.addEventListener('mouseup',()=>{isDragging=false;canvas.classList.remove('grabbing')});
+canvas.addEventListener('mouseleave',()=>{isDragging=false;canvas.classList.remove('grabbing')});
+canvas.addEventListener('wheel',e=>{
+  e.preventDefault();
+  STATE.view.zoom*=e.deltaY>0?0.9:1.1;
+  STATE.view.zoom=Math.max(0.1,Math.min(10,STATE.view.zoom));
+  drawPreview();
+},{passive:false});
+canvas.addEventListener('dblclick',()=>{STATE.view.zoom=1;STATE.view.panX=0;STATE.view.panY=0;drawPreview()});
+
+canvas.addEventListener('click',e=>{
+  if(!val('enableTabs')||!STATE.paths.length)return;
+  const rect=canvas.getBoundingClientRect();
+  const mx=e.clientX-rect.left,my=e.clientY-rect.top;
+  const bedX=parseFloat(val('bedX'))||300;
+  const bedY=parseFloat(val('bedY'))||200;
+  const scaleX=canvasW/bedX,scaleY=canvasH/bedY;
+  const scale=Math.min(scaleX,scaleY)*0.9*STATE.view.zoom;
+  const centerX=canvasW/2+STATE.view.panX;
+  const centerY=canvasH/2+STATE.view.panY;
+  const wx=(mx-centerX)/scale;
+  const wy=(centerY-my)/scale;
+  let best=null,bestDist=10;
+  STATE.paths.forEach(p=>{
+    p.points.forEach(pt=>{
+      const d=Math.hypot(pt[0]-wx,pt[1]-wy);
+      if(d<bestDist){bestDist=d;best=pt}
+    });
+  });
+  if(best){
+    STATE.manualTabs.push({x:best[0],y:best[1]});
+    invalidateCalculation();
+    log(`🔧 Мостик: (${best[0].toFixed(2)}, ${best[1].toFixed(2)})`,'success');
+    drawPreview();
+    pushHistory('Мостик');
+  }
+});
+
+$('resetViewBtn').addEventListener('click',()=>{STATE.view.zoom=1;STATE.view.panX=0;STATE.view.panY=0;drawPreview()});
+$('fitViewBtn').addEventListener('click',()=>{STATE.view.zoom=1;drawPreview()});
+$('toggleGridBtn').addEventListener('click',()=>{STATE.showGrid=!STATE.showGrid;drawPreview()});
+$('toggleOriginBtn').addEventListener('click',()=>{STATE.showOrigin=!STATE.showOrigin;drawPreview()});
+
+// ============ CODE RENDERING ============
+function renderCode(code){
+  const out=$('codeOutput');
+  if(!code){out.innerHTML='<div style="color:var(--muted);text-align:center;padding:40px">Нажмите «Рассчитать» для формирования G-кода</div>';return}
+  const lines=code.split('\n');
+  out.innerHTML=lines.map((line,i)=>{
+    let html=escapeHtml(line);
+    html=html.replace(/(\(.*?\)|;.*)/g,'<span class="g-comment">$1</span>');
+    html=html.replace(/\b([GMT])(\d+)/g,(m,g,n)=>`<span class="g-${g.toLowerCase()==='g'?'code':g.toLowerCase()==='m'?'m':'code'}">${g}${n}</span>`);
+    html=html.replace(/([XYZIJKR])([-\d.]+)/g,(m,c,n)=>`<span class="g-coord">${c}</span><span class="g-num">${n}</span>`);
+    html=html.replace(/F(\d+)/g,'<span class="g-feed">F$1</span>');
+    html=html.replace(/S(\d+)/g,'<span class="g-speed">S$1</span>');
+    return `<div class="code-line"><span class="code-line-num">${i+1}</span><span class="code-line-content">${html}</span></div>`;
+  }).join('');
+}
+function escapeHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// ============ SIMULATION ============
+$('simPlayBtn').addEventListener('click',()=>{
+  if(!STATE.paths.length){toast('Нет траектории','error');return}
+  STATE.simulation.playing=true;
+  $('simPlayBtn').classList.add('active');
+  runSimulation();
+});
+$('simStopBtn').addEventListener('click',()=>{
+  STATE.simulation.playing=false;
+  $('simPlayBtn').classList.remove('active');
+  if(STATE.simulation.timer)clearTimeout(STATE.simulation.timer);
+  STATE.simulation.frame=0;
+  $('simProgressFill').style.width='0%';
+  $('simFrame').textContent='Кадр: 0/0';
+  drawPreview();
+});
+document.querySelectorAll('.sim-speed button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.sim-speed button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    STATE.simulation.speed=parseInt(b.dataset.speed);
+  });
+});
+
+function runSimulation(){
+  if(!STATE.simulation.playing)return;
+  const totalFrames=STATE.paths.reduce((s,p)=>s+p.points.length,0);
+  if(STATE.simulation.frame>=totalFrames){
+    STATE.simulation.playing=false;
+    $('simPlayBtn').classList.remove('active');
+    return;
+  }
+  drawPreview();
+  const bedX=parseFloat(val('bedX'))||300;
+  const bedY=parseFloat(val('bedY'))||200;
+  const scaleX=canvasW/bedX,scaleY=canvasH/bedY;
+  const scale=Math.min(scaleX,scaleY)*0.9*STATE.view.zoom;
+  const centerX=canvasW/2+STATE.view.panX;
+  const centerY=canvasH/2+STATE.view.panY;
+  
+  ctx.strokeStyle='#bc8cff';
+  ctx.lineWidth=2.5;
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  let count=0,started=false;
+  for(const path of STATE.paths){
+    for(let i=0;i<path.points.length;i++){
+      if(count>=STATE.simulation.frame)break;
+      const p=path.points[i];
+      const x=centerX+p[0]*scale,y=centerY-p[1]*scale;
+      if(!started){ctx.moveTo(x,y);started=true}
+      else ctx.lineTo(x,y);
+      count++;
+    }
+    if(count>=STATE.simulation.frame)break;
+  }
+  ctx.stroke();
+  
+  if(started){
+    const lastP=getPointAtFrame(STATE.simulation.frame);
+    if(lastP){
+      ctx.fillStyle='#ff9f40';
+      ctx.beginPath();
+      ctx.arc(centerX+lastP[0]*scale,centerY-lastP[1]*scale,6,0,Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle='#fff';
+      ctx.lineWidth=2;
+      ctx.stroke();
+    }
+  }
+  
+  $('simProgressFill').style.width=(STATE.simulation.frame/totalFrames*100)+'%';
+  $('simFrame').textContent=`Кадр: ${STATE.simulation.frame}/${totalFrames}`;
+  
+  STATE.simulation.frame+=STATE.simulation.speed;
+  STATE.simulation.timer=setTimeout(runSimulation,30);
+}
+
+function getPointAtFrame(frame){
+  let count=0;
+  for(const path of STATE.paths){
+    for(let i=0;i<path.points.length;i++){
+      if(count>=frame)return path.points[i];
+      count++;
+    }
+  }
+  return null;
+}
+
+// ============ PRESETS ============
+document.querySelectorAll('.preset-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.preset-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    const p=PRESETS[b.dataset.preset];
+    if(!p)return;
+    Object.keys(p).forEach(k=>setVal(k,p[k]));
+    if(val('autoPasses')){
+      const passes=Math.max(1,Math.ceil(parseFloat(val('totalDepth'))/parseFloat(val('depthPerPass'))));
+      setVal('passes',passes);
+      $('passesVal').textContent=passes;
+    }
+    invalidateCalculation();
+    log(`🎯 Пресет: ${b.querySelector('.name').textContent}`,'success');
+    toast('Пресет применён','success');
+    pushHistory('Пресет');
+    updateAllDisplays();
+  });
+});
+
+// ============ SAVE/LOAD PROJECT ============
+$('saveProjectBtn').addEventListener('click',()=>{
+  const proj={version:'8.0',timestamp:new Date().toISOString(),settings:{},manualTabs:STATE.manualTabs};
+  document.querySelectorAll('input,select').forEach(el=>{
+    if(el.id && el.type!=='file')proj.settings[el.id]=el.type==='checkbox'?el.checked:el.value;
+  });
+  const blob=new Blob([JSON.stringify(proj,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='talas_project_'+Date.now()+'.json';
+  a.click();
+  toast('Проект сохранён','success');
+  log('💾 Проект сохранён','success');
+});
+
+$('loadProjectBtn').addEventListener('click',()=>{
+  const inp=document.createElement('input');
+  inp.type='file';inp.accept='.json';
+  inp.onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=ev=>{
+      try{
+        const proj=JSON.parse(ev.target.result);
+        if(proj.settings){
+          Object.keys(proj.settings).forEach(k=>{
+            const el=$(k);
+            if(el && el.type!=='file'){
+              if(el.type==='checkbox')el.checked=proj.settings[k];
+              else el.value=proj.settings[k];
+            }
+          });
+        }
+        if(proj.manualTabs)STATE.manualTabs=proj.manualTabs;
+        invalidateCalculation();
+        updateAllDisplays();
+        if(STATE.imageData)processImage();
+        toast('Проект загружен','success');
+        log('📂 Проект загружен','success');
+        pushHistory('Загрузка проекта');
+      }catch(err){toast('Ошибка: '+err.message,'error')}
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+});
+
+// ============ SEPARATE CALCULATE & DOWNLOAD ============
+function runCalculation(){
+  const code=generateGCode();
+  if(!code){
+    setDownloadReady(false);
+    return false;
+  }
+  STATE.gcode = code;
+  renderCode(code);
+  setDownloadReady(true);
+
+  const bedX=parseFloat(val('bedX')),bedY=parseFloat(val('bedY'));
+  let outOfBounds=false;
+  STATE.paths.forEach(p=>{
+    p.points.forEach(pt=>{
+      if(pt[0]<0||pt[0]>bedX||pt[1]<0||pt[1]>bedY)outOfBounds=true;
+    });
+  });
+  if(outOfBounds){
+    $('warningBanner').classList.add('show');
+    $('warningText').textContent='⚠️ Траектория выходит за границы стола!';
+    log('⚠️ ВНИМАНИЕ: выход за границы','error');
+  } else {
+    $('warningBanner').classList.remove('show');
+  }
+
+  $('previewStatus').textContent=`Рассчитано (${code.split('\n').length} кадров) — готово к скачиванию`;
+  toast('Расчёт готов! Нажмите «Скачать»','success');
+  log(`🧮 G-код рассчитан: ${code.split('\n').length} кадров`,'success');
+  pushHistory('Расчёт G-кода');
+  return true;
+}
+
+function downloadCalculatedFile(){
+  if(!STATE.gcode){
+    toast('Сначала нажмите «Рассчитать»!','warn');
+    return;
+  }
+  const ext=val('fileExtension')||'.TAP';
+  const blob=new Blob([STATE.gcode],{type:'text/plain'});
+  const a=document.createElement('a');
+  const url=URL.createObjectURL(blob);
+  a.href=url;
+  a.download='talas_output'+ext;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast(`Файл talas_output${ext} скачан!`,'success');
+  log(`⬇️ Скачан файл: talas_output${ext}`,'success');
+}
+
+$('generateBtn').addEventListener('click', runCalculation);
+$('topCalcBtn').addEventListener('click', runCalculation);
+$('downloadCodeBtn').addEventListener('click', downloadCalculatedFile);
+$('topDownloadBtn').addEventListener('click', downloadCalculatedFile);
+
+$('copyCodeBtn').addEventListener('click',()=>{
+  if(!STATE.gcode){toast('Сначала нажмите «Рассчитать»','warn');return}
+  navigator.clipboard.writeText(STATE.gcode).then(()=>{
+    toast('Код скопирован в буфер','success');
+    log('📋 Код скопирован','info');
+  });
+});
+
+// ============ UI & LIVE RECALC ============
+function updateAllDisplays(){
+  $('thresholdVal').textContent=val('threshold');
+  $('chaikinVal').textContent=val('chaikin');
+  $('passesVal').textContent=val('passes');
+  $('toleranceVal').textContent=parseFloat(val('tolerance')).toFixed(2);
+  if(val('autoPasses')){
+    const passes=Math.max(1,Math.ceil(parseFloat(val('totalDepth'))/parseFloat(val('depthPerPass'))));
+    setVal('passes',passes);
+    $('passesVal').textContent=passes;
+  }
+}
+
+['threshold','chaikin','passes','totalDepth','depthPerPass','tolerance'].forEach(id=>{
+  $(id).addEventListener('input',()=>{
+    invalidateCalculation();
+    updateAllDisplays();
+    if(STATE.imageData && ['threshold','chaikin'].includes(id)) processImage();
+  });
+});
+
+['widthMM','heightMM','invertImage','sortPaths'].forEach(id=>{
+  $(id).addEventListener('change',()=>{
+    invalidateCalculation();
+    if(STATE.imageData) processImage();
+  });
+});
+
+$('resetTransformBtn').addEventListener('click',()=>{
+  if(STATE.imageData){
+    setVal('widthMM',(STATE.imageData.width*0.1).toFixed(1));
+    setVal('heightMM',(STATE.imageData.height*0.1).toFixed(1));
+  } else {
+    setVal('widthMM',0);setVal('heightMM',0);
+  }
+  setVal('rotation',0);
+  setVal('offsetX',0);setVal('offsetY',0);setVal('scalePercent',100);
+  invalidateCalculation();
+  updateAllDisplays();
+  if(STATE.imageData)processImage();
+  pushHistory('Сброс');
+});
+$('centerBtn').addEventListener('click',()=>{
+  setVal('offsetX',0);setVal('offsetY',0);
+  STATE.view.panX=0;STATE.view.panY=0;
+  invalidateCalculation();
+  drawPreview();
+  pushHistory('Центр');
+});
+
+$('clearLogBtn').addEventListener('click',()=>{$('logOutput').innerHTML='';log('Лог очищен','info')});
+
+$('savePresetBtn').addEventListener('click',()=>{
+  showModal(`
+    <h3>💾 Сохранить пресет</h3>
+    <div class="form-row">
+      <label>Название пресета</label>
+      <input type="text" id="newPresetName" placeholder="Мой бук 20мм">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Отмена</button>
+      <button class="btn btn-success" onclick="saveCustomPreset()">Сохранить</button>
+    </div>
+  `);
+});
+
+window.saveCustomPreset=function(){
+  const name=$('newPresetName').value||'Мой пресет';
+  const p={
+    feedRate:val('feedRate'),plungeRate:val('plungeRate'),
+    totalDepth:val('totalDepth'),depthPerPass:val('depthPerPass'),
+    toolDiameter:val('toolDiameter'),spindle:val('spindle')
+  };
+  const saved=JSON.parse(localStorage.getItem('customPresets')||'{}');
+  saved[name]=p;
+  localStorage.setItem('customPresets',JSON.stringify(saved));
+  toast('Пресет "'+name+'" сохранён','success');
+  closeModal();
+};
+
+// ============ KEYBOARD SHORTCUTS ============
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey&&e.key==='z'){e.preventDefault();$('undoBtn').click()}
+  if(e.ctrlKey&&e.key==='y'){e.preventDefault();$('redoBtn').click()}
+  if(e.ctrlKey&&e.key==='s'){e.preventDefault();$('saveProjectBtn').click()}
+  if(e.ctrlKey&&e.key==='o'){e.preventDefault();$('loadProjectBtn').click()}
+  if(e.key===' '){
+    const active=document.activeElement;
+    if(active && (active.tagName==='INPUT' || active.tagName==='SELECT')) return;
+    e.preventDefault();
+    if(STATE.simulation.playing)$('simStopBtn').click();else $('simPlayBtn').click();
+  }
+  if(e.key==='Escape'){$('simStopBtn').click();closeModal()}
+});
+
+// ============ INIT ============
+function init(){
+  resizeCanvas();
+  updateAllDisplays();
+  setDownloadReady(false);
+  log('🚀 TALAS PROFI v8.0 MEGA запущен','success');
+  log('📁 Загрузите файл, нажмите «Рассчитать», затем «Скачать»','info');
+  log('⌨️ Горячие клавиши: Ctrl+V, Ctrl+Z, Space','info');
+  pushHistory('Старт');
+}
+init();
+</script>
+</body>
+</html>
