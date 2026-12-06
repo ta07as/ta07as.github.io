@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Eye Control — управление взглядом</title>
+<style>
+:root{--bg:#000;--panel:#0a0a0a;--panel2:#111;--line:#303030;--gold:#fbbf24;--white:#fff;--muted:#d1d5db;--green:#45d483;--red:#ff6262}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--white);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{padding:16px 16px 30px}.app{max-width:1200px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:8px 0 16px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:46px;height:46px;border:2px solid var(--gold);border-radius:14px;display:grid;place-items:center;color:var(--gold);font-size:24px}
+h1{font-size:clamp(20px,4vw,29px);margin:0;letter-spacing:.02em}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+.status{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:30px;padding:10px 14px;color:var(--muted);font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:#777}.dot.good{background:var(--green);box-shadow:0 0 12px #45d48388}.dot.warn{background:var(--gold)}
+nav{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}
+button,.tab{font:inherit;color:var(--white);background:var(--panel2);border:1px solid #393939;border-radius:14px;padding:13px 17px;min-height:54px;cursor:pointer;transition:.15s}
+button:hover,.tab:hover{border-color:var(--gold)}button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button.primary{background:var(--gold);color:#111;border-color:var(--gold);font-weight:800}
+button.danger{border-color:#713b3b;color:#ffb5b5}button:disabled{opacity:.45;cursor:not-allowed}
+button.active,.tab.active{border-color:var(--gold);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}
+.panel h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted)}.small{font-size:12px;color:#aaa;line-height:1.5}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.action{min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:700}
+.action .ico{font-size:25px;color:var(--gold)}.action small{font-size:11px;color:#aaa;font-weight:500}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.telemetry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.metric{background:#111;border:1px solid #282828;border-radius:12px;padding:12px}.metric b{display:block;color:var(--gold);font-size:19px;margin-top:5px}.metric span{font-size:11px;color:#aaa}
+.progress{height:8px;background:#292929;border-radius:20px;overflow:hidden;margin-top:8px}.progress>i{display:block;height:100%;width:0;background:var(--gold);transition:width .05s linear}
+.scroll-area{overflow:auto;overscroll-behavior:contain;scrollbar-color:#66501a #171717;scrollbar-width:thin}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:10px;max-height:320px;padding:3px}
+.demo-card{min-height:105px;text-align:left;padding:15px;background:#111;border:1px solid #333}.demo-card strong{display:block;color:var(--gold);margin-bottom:7px}
+.horizontal{display:flex;gap:10px;overflow:auto;padding:5px 2px 12px;scroll-snap-type:x mandatory}
+.horizontal button{min-width:150px;min-height:85px;scroll-snap-align:start}
+.view{display:none}.view.active{display:block}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.setting{padding:14px;background:#111;border:1px solid #292929;border-radius:13px}.setting label{display:flex;justify-content:space-between;gap:8px;font-weight:650;margin-bottom:10px}.setting input[type=range]{width:100%;accent-color:var(--gold)}.setting select{width:100%;background:#050505;color:white;border:1px solid #444;border-radius:9px;padding:10px}
+.checkline{display:flex;align-items:center;gap:10px;min-height:40px}.checkline input{accent-color:var(--gold);width:20px;height:20px}
+.camera-wrap{position:relative;background:#050505;border:1px solid #333;border-radius:14px;overflow:hidden;aspect-ratio:4/3;max-width:100%}
+#video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}#camPlaceholder{position:absolute;inset:0;display:grid;place-items:center;color:#888;text-align:center;padding:20px}
+#cursor{position:fixed;z-index:50;width:28px;height:28px;border:3px solid var(--gold);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;display:none;box-shadow:0 0 0 7px #fbbf2422,0 0 18px #fbbf2488}
+#cursor:after{content:"";position:absolute;inset:7px;background:var(--gold);border-radius:50%}
+#dwellRing{position:fixed;z-index:49;width:52px;height:52px;border-radius:50%;border:4px solid #ffffff22;border-top-color:var(--gold);transform:translate(-50%,-50%) rotate(0deg);pointer-events:none;display:none}
+.gaze-target.gaze-hover{outline:3px solid var(--gold)!important;outline-offset:3px;box-shadow:0 0 22px #fbbf2430!important;transform:scale(1.015)}
+.gaze-target.gaze-fired{animation:flash .25s ease}@keyframes flash{50%{background:#fbbf2455}}
+#calibrationLayer{position:fixed;inset:0;background:#000e;z-index:100;display:none}
+#calibrationLayer.show{display:block}.cal-instruction{position:absolute;top:7%;left:5%;right:5%;text-align:center;font-size:clamp(16px,3vw,23px);font-weight:700}.cal-instruction span{color:var(--gold)}
+.cal-point{position:absolute;width:30px;height:30px;border:4px solid var(--gold);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 10px #fbbf2422}
+.log{max-height:190px;overflow:auto;font-size:12px;color:#ccc}.log div{padding:7px 0;border-bottom:1px solid #222}
+.hidden{display:none!important}.footer{margin-top:18px;color:#888;font-size:11px;text-align:center;line-height:1.6}
+@media(max-width:820px){main{grid-template-columns:1fr}.actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){body{padding:10px}.panel{padding:14px}.settings-grid{grid-template-columns:1fr}.action{min-height:88px}.cards{grid-template-columns:1fr 1fr}.status{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="mark">◎</div><div><h1>EYE CONTROL</h1><div class="sub">HANDS-FREE INTERFACE · BROWSER CV</div></div></div>
+ <div class="status"><i class="dot" id="statusDot"></i><span id="statusText">Камера не запущена</span></div>
+</header>
+<nav aria-label="Главная навигация">
+ <button class="tab active" data-view="home" data-gaze>⌂ Главная</button>
+ <button class="tab" data-view="demo" data-gaze>▦ Тестовый стенд</button>
+ <button class="tab" data-view="settings" data-gaze>⚙ Настройки</button>
+ <button id="startBtn" class="primary" data-gaze>▶ Запустить камеру</button>
+ <button id="pauseBtn" data-gaze disabled>Ⅱ Пауза</button>
+</nav>
+<section class="view active" id="view-home">
+ <div class="panel" style="margin-bottom:16px">
+  <h2>Управление взглядом</h2>
+  <p class="muted">Запустите камеру, выполните калибровку и смотрите на нужную кнопку. Удерживайте взгляд, чтобы активировать её.</p>
+  <div class="toolbar">
+   <button class="primary" id="calibrateBtn" data-gaze disabled>◎ Начать калибровку</button>
+   <button id="recalibrateBtn" data-gaze disabled>↻ Перекалибровать</button>
+   <button id="resetCalBtn" data-gaze>Сброс калибровки</button>
+  </div>
+  <div class="small">Для точного позиционирования нужна калибровка в текущей посадке и при текущем положении экрана.</div>
+ </div>
+ <main>
+  <div class="panel">
+   <h2>Шесть основных команд</h2>
+   <div class="actions">
+    <button class="action gaze-target" data-gaze data-command="CLICK"><span class="ico">●</span>Клик<small>Выбрать элемент</small></button>
+    <button class="action gaze-target" data-gaze data-command="BACK"><span class="ico">↶</span>Назад<small>Предыдущий экран</small></button>
+    <button class="action gaze-target" data-gaze data-command="UP"><span class="ico">↑</span>Вверх<small>Прокрутка вверх</small></button>
+    <button class="action gaze-target" data-gaze data-command="DOWN"><span class="ico">↓</span>Вниз<small>Прокрутка вниз</small></button>
+    <button class="action gaze-target" data-gaze data-command="LEFT"><span class="ico">←</span>Влево<small>Горизонтальная прокрутка</small></button>
+    <button class="action gaze-target" data-gaze data-command="RIGHT"><span class="ico">→</span>Вправо<small>Горизонтальная прокрутка</small></button>
+   </div>
+   <div class="toolbar"><button id="demoOpen" data-gaze>Открыть тестовый стенд →</button><button id="settingsOpen" data-gaze>Настройки →</button></div>
+  </div>
+  <aside class="panel">
+   <h2>Состояние системы</h2>
+   <div class="camera-wrap"><video id="video" autoplay muted playsinline></video><div id="camPlaceholder">Предпросмотр камеры появится после запуска</div></div>
+   <div class="toolbar"><button id="togglePreview" data-gaze>Скрыть камеру</button><button id="toggleCursor" data-gaze>Скрыть курсор</button></div>
+   <div class="telemetry">
+    <div class="metric"><span>Координата X</span><b id="coordX">—</b></div>
+    <div class="metric"><span>Координата Y</span><b id="coordY">—</b></div>
+    <div class="metric"><span>Распознавание лица</span><b id="faceStatus">Нет</b></div>
+    <div class="metric"><span>Активный элемент</span><b id="activeTarget" style="font-size:13px">—</b></div>
+   </div>
+   <div style="margin-top:14px"><div class="small">Прогресс фиксации взгляда <span id="dwellPct">0%</span></div><div class="progress"><i id="dwellBar"></i></div></div>
+  </aside>
+ </main>
+</section>
+<section class="view" id="view-demo">
+ <div class="panel" style="margin-bottom:16px">
+  <h2>Демонстрационный стенд</h2><p class="muted">Проверьте фиксацию взгляда, вертикальную и горизонтальную прокрутку. Карточки и кнопки доступны также касанием.</p>
+ </div>
+ <main>
+  <div class="panel">
+   <h2>Вертикальный список</h2>
+   <div class="scroll-area cards" id="verticalList">
+    <button class="demo-card" data-gaze><strong>01 · Карточка</strong>Открыть информацию о первом элементе</button>
+    <button class="demo-card" data-gaze><strong>02 · Карточка</strong>Тестовая зона для фиксации взгляда</button>
+    <button class="demo-card" data-gaze><strong>03 · Карточка</strong>Проверка клика и обратной связи</button>
+    <button class="demo-card" data-gaze><strong>04 · Карточка</strong>Прокрутите список ниже</button>
+    <button class="demo-card" data-gaze><strong>05 · Карточка</strong>Элемент демонстрационного списка</button>
+    <button class="demo-card" data-gaze><strong>06 · Карточка</strong>Последняя тестовая карточка</button>
+   </div>
+   <div class="toolbar"><button data-command="UP" data-gaze>↑ Вверх</button><button data-command="DOWN" data-gaze>↓ Вниз</button></div>
+  </div>
+  <div class="panel">
+   <h2>Горизонтальная лента</h2>
+   <div class="horizontal scroll-area" id="horizontalList">
+    <button data-gaze>Вкладка 1</button><button data-gaze>Вкладка 2</button><button data-gaze>Вкладка 3</button><button data-gaze>Вкладка 4</button><button data-gaze>Вкладка 5</button><button data-gaze>Вкладка 6</button>
+   </div>
+   <div class="toolbar"><button data-command="LEFT" data-gaze>← Влево</button><button data-command="RIGHT" data-gaze>Вправо →</button><button data-command="BACK" data-gaze>↶ Назад</button></div>
+   <div class="panel" style="padding:14px"><b id="demoMessage">Выберите карточку или вкладку</b><div class="small" style="margin-top:6px">Клик по карточке обновляет это сообщение.</div></div>
+  </div>
+ </main>
+ <div class="toolbar"><button data-view="home" data-gaze>← На главную</button></div>
+</section>
+<section class="view" id="view-settings">
+ <div class="panel">
+  <h2>Настройки управления</h2>
+  <div class="settings-grid">
+   <div class="setting"><label>Время фиксации <b id="dwellVal">900 мс</b></label><input id="dwellTime" type="range" min="400" max="2500" step="100" value="900"><div class="small">Сколько удерживать взгляд для срабатывания</div></div>
+   <div class="setting"><label>Защитный кулдаун <b id="coolVal">700 мс</b></label><input id="cooldown" type="range" min="300" max="2000" step="100" value="700"><div class="small">Пауза между последовательными командами</div></div>
+   <div class="setting"><label>Сглаживание <b id="smoothVal">6 / 10</b></label><input id="smoothing" type="range" min="1" max="10" step="1" value="6"><div class="small">1 — плавнее, 10 — быстрее реакция</div></div>
+   <div class="setting"><label>Шаг прокрутки <b id="stepVal">260 px</b></label><input id="scrollStep" type="range" min="80" max="700" step="20" value="260"></div>
+   <div class="setting"><div class="checkline"><input id="previewSetting" type="checkbox" checked><label for="previewSetting">Показывать окно камеры</label></div><div class="checkline"><input id="cursorSetting" type="checkbox" checked><label for="cursorSetting">Показывать курсор взгляда</label></div></div>
+   <div class="setting"><div class="checkline"><input id="soundSetting" type="checkbox"><label for="soundSetting">Звуковой отклик</label></div><div class="checkline"><input id="focusNav" type="checkbox"><label for="focusNav">Режим перемещения фокуса</label></div></div>
+  </div>
+  <div class="toolbar"><button class="primary" id="saveSettings" data-gaze>Сохранить настройки</button><button id="resetSettings" data-gaze>Сбросить настройки</button><button id="settingsCalibrate" data-gaze>◎ Калибровка</button><button data-view="home" data-gaze>← Назад</button></div>
+  <p class="small">Прямой режим: взгляд на конкретной кнопке запускает её после таймера. Режим фокуса: взгляд выбирает ближайший элемент, а команда «Клик» подтверждает выбор.</p>
+ </div>
+</section>
+<section class="panel" style="margin-top:16px">
+ <h2>Диагностика и журнал</h2>
+ <div class="telemetry">
+  <div class="metric"><span>Состояние автомата</span><b id="machineState" style="font-size:14px">IDLE_NO_CAMERA</b></div>
+  <div class="metric"><span>FPS обработки</span><b id="fps">—</b></div>
+  <div class="metric"><span>Успешных команд</span><b id="totalCount">0</b></div>
+  <div class="metric"><span>Калибровка</span><b id="calStatus" style="font-size:14px">Не выполнена</b></div>
+ </div>
+ <div class="telemetry" style="margin-top:10px" id="commandCounts"></div>
+ <h2 style="margin-top:18px">Последние события</h2><div class="log" id="eventLog"><div>Ожидание запуска…</div></div>
+</section>
+<div class="footer">Eye Control · Обработка видео выполняется локально в браузере. Видео не отправляется на сервер приложения.<br>Для получения разрешения камеры используйте HTTPS или localhost. Не используйте систему как единственный способ управления критически важным оборудованием.</div>
+</div>
+<div id="cursor"></div><div id="dwellRing"></div>
+<div id="calibrationLayer"><div class="cal-instruction" id="calInstruction">Смотрите на точку <span>1 / 5</span> и удерживайте взгляд</div><div class="cal-point" id="calPoint"></div></div>
+<script type="module">
+import {FaceLandmarker, FilesetResolver} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+const $=id=>document.getElementById(id);
+const State={IDLE:"IDLE_NO_CAMERA",INIT:"INITIALIZING_MODEL",CAL:"CALIBRATING",TRACK:"TRACKING_ACTIVE",COOL:"COOLDOWN",PAUSE:"PAUSED",ERROR:"ERROR_STATE"};
+let state=State.IDLE,stream=null,landmarker=null,raf=0,lastVideoTime=-1,lastFrame=0,fpsFrames=0,fpsAt=performance.now();
+let faceSeen=false,calibration=null,calSamples=[],calIndex=0,calStart=0,calCurrent=[],gazeRaw=null,gazeFiltered=null;
+let dwellTarget=null,dwellStart=0,coolUntil=0,lastFired=0,focusElement=null,navStack=["home"],eventLog=[],counts={CLICK:0,BACK:0,UP:0,DOWN:0,LEFT:0,RIGHT:0};
+let settings={dwellTime:900,cooldown:700,smoothing:6,scrollStep:260,preview:true,cursor:true,sound:false,focusNav:false};
+const calPositions=[[.5,.5],[.1,.1],[.9,.1],[.9,.9],[.1,.9]];
+const commandNames={CLICK:"Клик",BACK:"Назад",UP:"Вверх",DOWN:"Вниз",LEFT:"Влево",RIGHT:"Вправо"};
+function setState(s,msg){state=s;$("machineState").textContent=s;$("statusText").textContent=msg||s;$("statusDot").className="dot "+([State.TRACK,State.COOL].includes(s)?"good":s===State.ERROR?"":"warn");}
+function log(msg){let t=new Date().toLocaleTimeString();eventLog.unshift(`${t} · ${msg}`);eventLog=eventLog.slice(0,10);$("eventLog").innerHTML=eventLog.map(x=>`<div>${escapeHtml(x)}</div>`).join("");}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function updateCounts(){$("totalCount").textContent=Object.values(counts).reduce((a,b)=>a+b,0);$("commandCounts").innerHTML=Object.entries(counts).map(([k,v])=>`<div class="metric"><span>${commandNames[k]}</span><b>${v}</b></div>`).join("");}
+function setView(name,push=true){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));if(push&&navStack.at(-1)!==name)navStack.push(name);dwellTarget=null;dwellStart=0;log("Экран: "+name);}
+function goBack(){if(navStack.length>1){navStack.pop();let prev=navStack.at(-1);setView(prev,false);log("Возврат на предыдущий экран");}else{setView("home",false);log("Главный экран — история пуста");}}
+function beep(){if(!settings.sound)return;try{let c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=780;g.gain.value=.035;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.075);o.onended=()=>c.close();}catch(e){}}
+function nearestScrollable(el,axis){let n=el;while(n&&n!==document.body){let s=getComputedStyle(n),ok=axis==="y"?/(auto|scroll)/.test(s.overflowY)&&n.scrollHeight>n.clientHeight:/(auto|scroll)/.test(s.overflowX)&&n.scrollWidth>n.clientWidth;if(ok)return n;n=n.parentElement;}return axis==="y"?document.scrollingElement:$("horizontalList");}
+function dispatch(cmd,target=null){
+ if(state===State.CAL||state===State.INIT||state===State.IDLE||state===State.ERROR)return;
+ if(cmd==="CLICK"){
+  let el=target||focusElement;
+  if(!el){log("Клик: нет выбранного элемента");return;}
+  if(el.dataset.command){dispatch(el.dataset.command);return;}
+  if(el.dataset.view){setView(el.dataset.view);return;}
+  if(el.id==="startBtn"){startCamera();return;}
+  if(el.id==="pauseBtn"){pauseCamera();return;}
+  if(el.id==="calibrateBtn"||el.id==="recalibrateBtn"||el.id==="settingsCalibrate"){beginCalibration();return;}
+  el.click();
+ }else if(cmd==="BACK"){goBack();}
+ else if(cmd==="UP"||cmd==="DOWN"){
+  let sc=nearestScrollable(target||document.activeElement,"y");sc.scrollBy({top:(cmd==="UP"?-1:1)*settings.scrollStep,behavior:"smooth"});
+ }else if(cmd==="LEFT"||cmd==="RIGHT"){
+  let sc=nearestScrollable(target||document.activeElement,"x");sc.scrollBy({left:(cmd==="LEFT"?-1:1)*settings.scrollStep,behavior:"smooth"});
+ }
+ counts[cmd]++;updateCounts();log("Команда: "+commandNames[cmd]);beep();
+}
+document.addEventListener("click",e=>{
+ let b=e.target.closest("[data-view]");if(b)setView(b.dataset.view);
+ let c=e.target.closest("[data-command]");if(c&&c.dataset.command){e.stopPropagation();dispatch(c.dataset.command,c);}
+ if(e.target.closest(".demo-card"))$("demoMessage").textContent="Выбрана "+e.target.closest(".demo-card").querySelector("strong").textContent;
+ if(e.target.closest("#horizontalList button"))$("demoMessage").textContent="Выбрана "+e.target.textContent;
+});
+$("demoOpen").onclick=()=>setView("demo");$("settingsOpen").onclick=()=>setView("settings");
+$("startBtn").onclick=startCamera;$("pauseBtn").onclick=pauseCamera;
+$("calibrateBtn").onclick=beginCalibration;$("recalibrateBtn").onclick=beginCalibration;$("settingsCalibrate").onclick=beginCalibration;
+$("resetCalBtn").onclick=()=>{calibration=null;localStorage.removeItem("eyeControlCalibration");$("calStatus").textContent="Не выполнена";log("Калибровка сброшена");};
+async function startCamera(){
+ if(!navigator.mediaDevices?.getUserMedia){setState(State.ERROR,"Камера недоступна: нужен HTTPS или localhost");log("getUserMedia не поддерживается");return;}
+ try{
+  setState(State.INIT,"Запрашиваем камеру…");
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"user",width:{ideal:640},height:{ideal:480},frameRate:{ideal:30,max:30}}});
+  $("video").srcObject=stream;await $("video").play();$("camPlaceholder").classList.add("hidden");
+  if(!landmarker){setState(State.INIT,"Загружаем модель…");const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");landmarker=await FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",delegate:"GPU"},runningMode:"VIDEO",numFaces:1,outputFaceBlendshapes:false,outputFacialTransformationMatrixes:true});}
+  $("calibrateBtn").disabled=false;$("recalibrateBtn").disabled=false;$("pauseBtn").disabled=false;
+  calibration=loadCalibration();setState(State.TRACK,calibration?"Камера активна · калибровка загружена":"Камера активна · требуется калибровка");log("Камера запущена");loop();
+ }catch(err){let msg=err.name==="NotAllowedError"?"Доступ к камере запрещён":err.name==="NotFoundError"?"Камера не найдена":err.name==="NotReadableError"?"Камера занята другим приложением":err.message||"Ошибка запуска камеры";setState(State.ERROR,msg);log(msg);stopStream();}
+}
+function stopStream(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}cancelAnimationFrame(raf);}
+function pauseCamera(){if(state===State.PAUSE){setState(State.TRACK,"Управление активно");loop();$("pauseBtn").textContent="Ⅱ Пауза";}else{setState(State.PAUSE,"Управление на паузе");cancelAnimationFrame(raf);dwellTarget=null;$("pauseBtn").textContent="▶ Продолжить";} }
+function eyeFeatures(lm){
+ const eye=(iris,outer,inner,upper,lower)=>{let ix=0,iy=0;iris.forEach(i=>{ix+=lm[i].x;iy+=lm[i].y});ix/=iris.length;iy/=iris.length;let a=lm[outer],b=lm[inner],u=lm[upper],d=lm[lower];let minX=Math.min(a.x,b.x),maxX=Math.max(a.x,b.x);return [(ix-minX)/Math.max(.0001,maxX-minX),(iy-u.y)/Math.max(.0001,d.y-u.y)];};
+ let L=eye([468,469,470,471,472],33,133,159,145),R=eye([473,474,475,476,477],362,263,386,374);
+ return [(L[0]+R[0])/2,(L[1]+R[1])/2];
+}
+function fitAffine(samples){
+ // Solve least squares for x=a*u+b*v+c and y=d*u+e*v+f.
+ const solve=(rows,vals)=>{let A=rows.map((r,i)=>[...r,vals[i]]);for(let i=0;i<3;i++){let m=i;for(let j=i+1;j<3;j++)if(Math.abs(A[j][i])>Math.abs(A[m][i]))m=j;[A[i],A[m]]=[A[m],A[i]];if(Math.abs(A[i][i])<1e-9)throw Error("Недостаточно данных калибровки");let q=A[i][i];for(let k=i;k<4;k++)A[i][k]/=q;for(let j=0;j<3;j++)if(j!==i){q=A[j][i];for(let k=i;k<4;k++)A[j][k]-=q*A[i][k];}}return A.map(r=>r[3]);};
+ const rows=samples.map(s=>[s.u,s.v,1]);return {x:solve(rows,samples.map(s=>s.x)),y:solve(rows,samples.map(s=>s.y))};
+}
+function applyCal(f){if(!calibration)return null;let [u,v]=f, x=calibration.x[0]*u+calibration.x[1]*v+calibration.x[2],y=calibration.y[0]*u+calibration.y[1]*v+calibration.y[2];return {x:Math.max(0,Math.min(1,x)),y:Math.max(0,Math.min(1,y))};}
+function beginCalibration(){
+ if(!landmarker||!stream){log("Сначала запустите камеру");return;}
+ setState(State.CAL,"Калибровка");calSamples=[];calIndex=0;calCurrent=[];showCalPoint();log("Начата калибровка по 5 точкам");
+}
+function showCalPoint(){let [x,y]=calPositions[calIndex];$("calibrationLayer").classList.add("show");$("calPoint").style.left=(x*100)+"%";$("calPoint").style.top=(y*100)+"%";$("calInstruction").innerHTML=`Смотрите на точку <span>${calIndex+1} / 5</span> и удерживайте взгляд · сбор данных`;}
+function finishCalibration(){
+ try{calibration=fitAffine(calSamples);localStorage.setItem("eyeControlCalibration",JSON.stringify(calibration));$("calStatus").textContent="Готова · 5 точек";$("calibrationLayer").classList.remove("show");setState(State.TRACK,"Калибровка завершена");log("Калибровка сохранена");}
+ catch(e){$("calibrationLayer").classList.remove("show");setState(State.TRACK,"Калибровка не удалась");log("Ошибка калибровки: "+e.message);}
+}
+function loadCalibration(){try{let c=JSON.parse(localStorage.getItem("eyeControlCalibration"));return c&&c.x?.length===3&&c.y?.length===3?c:null;}catch(e){return null;}}
+function calibrationFrame(feature){
+ if(performance.now()-calStart<250){calStart=performance.now();return;}
+ calCurrent.push(feature);
+ if(calCurrent.length>=24){let u=calCurrent.reduce((a,b)=>a+b[0],0)/calCurrent.length,v=calCurrent.reduce((a,b)=>a+b[1],0)/calCurrent.length,[x,y]=calPositions[calIndex];calSamples.push({u,v,x,y});calIndex++;calCurrent=[];calStart=performance.now();if(calIndex>=calPositions.length)finishCalibration();else showCalPoint();}
+}
+function loop(){cancelAnimationFrame(raf);if(!stream||state===State.PAUSE)return;raf=requestAnimationFrame(loop);let v=$("video");if(v.readyState<2||v.currentTime===lastVideoTime)return;lastVideoTime=v.currentTime;let now=performance.now();try{let res=landmarker.detectForVideo(v,now);fpsFrames++;if(now-fpsAt>1000){$("fps").textContent=fpsFrames;fpsFrames=0;fpsAt=now;}
+ if(res.faceLandmarks?.length){faceSeen=true;$("faceStatus").textContent="Да";let f=eyeFeatures(res.faceLandmarks[0]);if(state===State.CAL){calibrationFrame(f);return;}let point=applyCal(f);if(point){gazeRaw={x:point.x*innerWidth,y:point.y*innerHeight};let alpha=.12+(settings.smoothing/10)*.68;if(!gazeFiltered)gazeFiltered={...gazeRaw};else{gazeFiltered.x+=alpha*(gazeRaw.x-gazeFiltered.x);gazeFiltered.y+=alpha*(gazeRaw.y-gazeFiltered.y);}updateGaze(gazeFiltered);}
+ }else{faceSeen=false;$("faceStatus").textContent="Нет";resetDwell();}
+ }catch(e){log("Ошибка обработки кадра: "+e.message);}
+}
+function updateGaze(p){
+ $("coordX").textContent=Math.round(p.x);$("coordY").textContent=Math.round(p.y);
+ if(settings.cursor){$("cursor").style.display="block";$("cursor").style.left=p.x+"px";$("cursor").style.top=p.y+"px";}else $("cursor").style.display="none";
+ if(state===State.COOL&&performance.now()>=coolUntil)setState(State.TRACK,"Отслеживание активно");
+ if(state!==State.TRACK)return;
+ let el=document.elementFromPoint(p.x,p.y)?.closest("[data-gaze]");
+ if(el&&!el.disabled&&!el.closest("#calibrationLayer")){if(el!==dwellTarget){resetDwell();dwellTarget=el;dwellStart=performance.now();el.classList.add("gaze-hover");}
+  let pct=Math.min(1,(performance.now()-dwellStart)/settings.dwellTime);$("dwellBar").style.width=(pct*100)+"%";$("dwellPct").textContent=Math.round(pct*100)+"%";$("activeTarget").textContent=(el.innerText||el.getAttribute("aria-label")||el.id||"Элемент").trim().slice(0,25);
+  $("dwellRing").style.display="block";$("dwellRing").style.left=p.x+"px";$("dwellRing").style.top=p.y+"px";$("dwellRing").style.transform=`translate(-50%,-50%) rotate(${pct*360}deg)`;
+  if(pct>=1&&performance.now()-lastFired>settings.cooldown){lastFired=performance.now();el.classList.add("gaze-fired");setTimeout(()=>el.classList.remove("gaze-fired"),260);if(settings.focusNav){focusElement=el;log("Фокус: "+(el.innerText||"элемент").trim().slice(0,25));}else dispatch("CLICK",el);coolUntil=performance.now()+settings.cooldown;setState(State.COOL,"Защитная пауза");resetDwell(false);}
+ }else resetDwell();
+}
+function resetDwell(remove=true){if(remove&&dwellTarget)dwellTarget.classList.remove("gaze-hover");dwellTarget=null;dwellStart=0;$("dwellBar").style.width="0%";$("dwellPct").textContent="0%";$("activeTarget").textContent="—";$("dwellRing").style.display="none";}
+function bindRange(id,key,label,suffix){$(id).addEventListener("input",()=>{settings[key]=Number($(id).value);$(label).textContent=settings[key]+suffix;});}
+bindRange("dwellTime","dwellTime","dwellVal"," мс");bindRange("cooldown","cooldown","coolVal"," мс");bindRange("smoothing","smoothing","smoothVal"," / 10");bindRange("scrollStep","scrollStep","stepVal"," px");
+function applySettingsUI(){$("dwellTime").value=settings.dwellTime;$("cooldown").value=settings.cooldown;$("smoothing").value=settings.smoothing;$("scrollStep").value=settings.scrollStep;$("dwellVal").textContent=settings.dwellTime+" мс";$("coolVal").textContent=settings.cooldown+" мс";$("smoothVal").textContent=settings.smoothing+" / 10";$("stepVal").textContent=settings.scrollStep+" px";$("previewSetting").checked=settings.preview;$("cursorSetting").checked=settings.cursor;$("soundSetting").checked=settings.sound;$("focusNav").checked=settings.focusNav;syncVisibility();}
+function syncVisibility(){$("video").parentElement.style.display=settings.preview?"block":"none";$("cursorSetting").checked=settings.cursor;$("togglePreview").textContent=settings.preview?"Скрыть камеру":"Показать камеру";$("toggleCursor").textContent=settings.cursor?"Скрыть курсор":"Показать курсор";}
+$("previewSetting").onchange=e=>{settings.preview=e.target.checked;syncVisibility();};$("cursorSetting").onchange=e=>{settings.cursor=e.target.checked;syncVisibility();};$("soundSetting").onchange=e=>settings.sound=e.target.checked;$("focusNav").onchange=e=>settings.focusNav=e.target.checked;
+$("togglePreview").onclick=()=>{settings.preview=!settings.preview;$("previewSetting").checked=settings.preview;syncVisibility();};$("toggleCursor").onclick=()=>{settings.cursor=!settings.cursor;$("cursorSetting").checked=settings.cursor;syncVisibility();};
+$("saveSettings").onclick=()=>{localStorage.setItem("eyeControlSettings",JSON.stringify(settings));log("Настройки сохранены");};
+$("resetSettings").onclick=()=>{settings={dwellTime:900,cooldown:700,smoothing:6,scrollStep:260,preview:true,cursor:true,sound:false,focusNav:false};applySettingsUI();log("Настройки сброшены");};
+try{let s=JSON.parse(localStorage.getItem("eyeControlSettings"));if(s)settings={...settings,...s};}catch(e){}applySettingsUI();updateCounts();
+window.addEventListener("resize",()=>{gazeFiltered=null;resetDwell();if(state===State.TRACK)log("Размер экрана изменён — фильтр сброшен");});
+window.addEventListener("orientationchange",()=>{gazeFiltered=null;resetDwell();log("Ориентация экрана изменена");});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&state===State.TRACK){setState(State.PAUSE,"Вкладка неактивна");cancelAnimationFrame(raf);}});
+window.addEventListener("keydown",e=>{if(e.target.matches("input,select,textarea"))return;let m={Escape:"BACK",ArrowUp:"UP",ArrowDown:"DOWN",ArrowLeft:"LEFT",ArrowRight:"RIGHT",Enter:"CLICK"};if(m[e.key]){e.preventDefault();dispatch(m[e.key],focusElement);}});
+window.addEventListener("beforeunload",()=>{stopStream();landmarker?.close();});
+</script>
+</body>
+</html>
